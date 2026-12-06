@@ -56,7 +56,7 @@ for (const tag of ["og:title", "og:description", "og:image", "og:image:alt", "og
   }
 }
 if (!index.includes("scrollActivationWidth: 768")) failures.push("modo scroll mobile ausente");
-if (slides.includes("rodri-oliveira-dev.github.io/assets/profile/")) {
+if (["rodri-oliveira-dev.github.io", "rodrioliveira.com"].some((host) => slides.includes(`${host}/assets/profile/`))) {
   failures.push("retrato ainda depende de URL remota no navegador");
 }
 checkLocalReferences(index, outputRoot, "index.html");
