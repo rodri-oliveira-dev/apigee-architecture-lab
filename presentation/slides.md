@@ -50,7 +50,7 @@ Notas:
 </div>
 
 <div class="profile-links">
-  <a href="https://rodri-oliveira-dev.github.io/" target="_blank" rel="noopener noreferrer">Portfólio</a>
+  <a href="https://rodrioliveira.com/" target="_blank" rel="noopener noreferrer">Portfólio</a>
   <a href="https://www.linkedin.com/in/rodri-oliveira-dev" target="_blank" rel="noopener noreferrer">LinkedIn</a>
   <a href="https://github.com/rodri-oliveira-dev" target="_blank" rel="noopener noreferrer">GitHub</a>
 </div>
