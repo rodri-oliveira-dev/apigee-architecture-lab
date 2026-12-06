@@ -42,7 +42,7 @@ O build gera `presentation/dist/`, uma pasta estática para servir por HTTP. Os 
 
 O workflow `.github/workflows/publish-presentation.yml` publica `presentation/dist/` em:
 
-<https://rodri-oliveira-dev.github.io/apigee-architecture-lab/>
+<https://rodrioliveira.com/apigee-architecture-lab/>
 
 O deploy ocorre após pushes na branch `main` que alterem a apresentação, os exemplos utilizados ou a documentação Mermaid de origem. Também pode ser iniciado por `workflow_dispatch` na aba Actions. Pull Requests não publicam: eles executam somente o workflow de validação.
 
