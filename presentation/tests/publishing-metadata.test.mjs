@@ -12,11 +12,18 @@ test("Open Graph e Twitter Card têm imagem e metadados explícitos", () => {
     'property="og:image:alt"', 'property="og:image:width"',
     'property="og:image:height"', 'name="twitter:card"', 'rel="canonical"'
   ]) assert.ok(html.includes(attr), attr);
-  assert.ok(html.includes("assets/images/social-preview.png"));
+  const siteUrl = "https://rodrioliveira.com/apigee-architecture-lab/";
+  assert.ok(html.includes(`rel="canonical" href="${siteUrl}"`));
+  assert.ok(html.includes(`property="og:url" content="${siteUrl}"`));
+  assert.ok(html.includes(`property="og:image" content="${siteUrl}assets/images/social-preview.png"`));
+  assert.ok(html.includes(`name="twitter:image" content="${siteUrl}assets/images/social-preview.png"`));
+  assert.ok(slides.includes('href="https://rodrioliveira.com/"'));
 });
 test("fotografia é local no pacote gerado", () => {
   assert.ok(slides.includes('src="assets/images/rodrigo-about.webp"'));
-  assert.ok(!slides.includes('src="https://rodri-oliveira-dev.github.io/assets/profile/'));
+  for (const host of ["rodri-oliveira-dev.github.io", "rodrioliveira.com"]) {
+    assert.ok(!slides.includes(`src="https://${host}/assets/profile/`));
+  }
   assert.ok(build.includes('writeFileSync(join(imagesRoot, "rodrigo-about.webp"), portrait)'));
 });
 test("scroll view é ativada em telas estreitas sem perder canvas 16:9", () => {
