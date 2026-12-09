@@ -47,9 +47,11 @@ x-api-key: CHAVE_REGISTRADA_EM_APP_E_PRODUTO
 
 A cadeia do `PreFlow` valida a consumer key, remove `x-api-key` antes do target, aplica SpikeArrest de `10ps` ao proxy, aplica Quota de `100/min` por consumer key e adiciona `x-correlation-id` a partir de `messageid`. Se a chamada for `GET /`, o Conditional Flow acrescenta `x-api-operation: list-orders` **na requisição ao backend**, não na resposta ao cliente.
 
-A Quota usa `verifyapikey.verify-api-key.client_id`. Chaves diferentes da mesma aplicação possuem contadores distintos neste desenho. Se SpikeArrest rejeitar uma requisição, Quota não é alcançada. O inverso não vale: uma chave inválida é rejeitada **antes** do SpikeArrest. Não há limitação antecipada de tentativas inválidas por essa policy.
+A Quota usa `verifyapikey.verify-api-key.client_id`, isto é, a consumer key. Chaves diferentes da mesma aplicação têm identificadores de contagem distintos, inclusive durante rotação; o escopo e o limite efetivos também dependem do API Product externo, que pode ter configuração por operação. A API key não autentica o usuário final nem autoriza acesso a um pedido específico. Se SpikeArrest rejeitar uma requisição, Quota não é alcançada. Uma chave inválida é rejeitada **antes** do SpikeArrest. Não há limitação antecipada de tentativas inválidas por essa policy.
 
 **Violação de limites:** SpikeArrest e Quota podem retornar `429 Too Many Requests`. Isso não significa que a 11ª chamada no mesmo segundo, ou a 101ª no mesmo minuto, necessariamente será rejeitada: importam janela, distribuição do tráfego, configuração e ordem de execução. O laboratório não customiza os payloads dessas falhas.
+
+O `UseEffectiveCount=true` do SpikeArrest sincroniza contagens dentro de uma região, sem promessa de limite global entre regiões. A Quota declara atualização distribuída e síncrona; precisão maior pode custar desempenho ou falhar sob carga. As taxas são didáticas, não parâmetros recomendados de capacidade.
 
 ## 3. Avançado: JWT e falhas categorizadas
 

@@ -80,9 +80,13 @@ Policies são configuração, não substitutos automáticos para decisões arqui
 
 ## Identidade da aplicação e da credencial
 
-No módulo intermediário, `VerifyAPIKey` valida a consumer key apresentada em `x-api-key` e produz variáveis com a chave e os metadados associados. `verifyapikey.verify-api-key.client_id` contém essa consumer key — também chamada API key ou app key — enquanto `verifyapikey.verify-api-key.developer.app.name` representa o nome da aplicação cadastrada. O proxy usa `client_id` como `Identifier` da Quota, portanto contabiliza por credencial: múltiplas chaves da mesma aplicação e uma chave nova após rotação têm contadores independentes.
+Um **API Product** delimita proxies e recursos oferecidos à **Developer App**. O registro da app gera uma **consumer key** (API key ou app key), que o consumidor envia em `x-api-key`. `VerifyAPIKey` verifica a validade e aprovação da chave, da app e do vínculo com produto, proxy e recurso. `verifyapikey.verify-api-key.client_id` contém a chave apresentada; `verifyapikey.verify-api-key.developer.app.name` contém o nome da app. Nenhum desses valores demonstra a identidade do usuário final nem autoriza, por si só, o acesso a um pedido específico. O backend ou um mecanismo de autorização apropriado ao domínio ainda precisa decidir esse acesso.
 
-Como o `SpikeArrest` vem depois de `VerifyAPIKey`, chamadas com credencial inválida falham antes dessa proteção contra rajadas; o bundle não mitiga nessa policy as tentativas anônimas. A proteção de borda anterior à autenticação é uma decisão separada. Aqui, o SpikeArrest aplica `10ps` ao proxy (sem `Identifier`), em janela deslizante regional com `UseEffectiveCount=true`; a Quota limita 100 requisições/minuto por consumer key em janela móvel. Esses valores são apenas didáticos.
+O SpikeArrest declara `Rate=10ps`, sem `Identifier`: há um limite compartilhado para as requisições que chegam a essa policy no proxy. `UseEffectiveCount=true` sincroniza a contagem entre processadores de **uma região** e usa janela deslizante, sem suavização por intervalo fixo; isso não equivale a um limite global entre regiões. A Quota declara `Allow=100`, `Interval=1`, `TimeUnit=minute`, `type=rollingwindow`, `Distributed=true` e `Synchronous=true`. O `Identifier` usa `client_id`, particionando por consumer key: duas chaves da mesma app, ou uma chave nova durante rotação, não compartilham o mesmo identificador de uso. A janela móvel reavalia as requisições do minuto anterior, sem reset em fronteira de relógio.
+
+O API Product é externo ao bundle e pode influenciar escopo e valores efetivos da Quota, inclusive por operação. Portanto, a configuração local prova o identificador e os parâmetros declarados, não um único contador agregado por app nem o limite observado no runtime. Atualização síncrona dos contadores distribuídos favorece precisão, com possível custo de latência, throughput ou falhas de processamento; atualização assíncrona reduz esse custo, mas pode permitir excedentes temporários. Os números `10ps` e `100/min` são didáticos, não recomendações de capacidade.
+
+Como o SpikeArrest vem depois de `VerifyAPIKey`, credenciais ausentes ou inválidas falham antes da proteção contra rajadas; essa policy não limita as tentativas não autenticadas no desenho atual. Uma proteção anterior ao VerifyAPIKey pode ser considerada conforme ameaça e capacidade, mas precisaria usar outro identificador ou limite global, com o risco de afetar tráfego legítimo.
 
 Depois da validação, uma `AssignMessage` remove `x-api-key`. As policies seguintes continuam usando as variáveis produzidas por `VerifyAPIKey`, mas a credencial não é enviada ao backend sem necessidade. O módulo avançado aplica o mesmo princípio ao header `Authorization`: valida o JWT, remove o bearer token e envia ao target somente o subject necessário, produzido pelo Shared Flow.
 
@@ -92,7 +96,24 @@ A extensão `orders-routing` mantém um único contrato público e declara dois 
 
 A leitura usa `continueOnError="true"` exclusivamente para alcançar uma `RaiseFault` controlada quando a KVM/entrada não puder ser lida, estiver ausente ou não for `primary` nem `secondary`. Uma `AssignMessage` condicional usa a variável válida para acrescentar contexto técnico à requisição. Por fim, as RouteRules são avaliadas de cima para baixo: `secondary-route` possui condição e vem primeiro; `primary-fallback`, sem condição, vem por último. Assim, o fallback só é alcançado depois da validação explícita.
 
-O bundle não contém `InitialEntries` e não provisiona a KVM. O environment precisa possuir a KVM `orders-routing-config` e sua entrada antes de um teste real. Essa capacidade é uma opção de desenho, não uma regra para todas as APIs nem um substituto automático para gestão de segredos.
+`ExpiryTimeInSecs=300` define o TTL da entrada no cache L1 **local a cada nó de runtime**, contado a partir do carregamento/refresh da entrada. GET usa esse cache até expirar; o próximo GET recarrega o valor persistido. Uma alteração administrativa pela UI/API **não invalida** os caches locais. Um PUT por policy atualiza imediatamente o cache apenas no nó que processou a requisição, sem invalidar os demais. Por isso, dois nós podem observar valores diferentes por um período após uma mudança; 300 segundos não é TTL do valor persistido nem promessa de propagação global instantânea. O bundle contém somente GET.
+
+```mermaid
+flowchart LR
+    P["Antes: KVM = primary"] --> A["Nó A: cache primary"]
+    U["Admin altera pela UI/API"] --> K["KVM persistente = secondary"]
+    A -->|GET antes do TTL local| O["A observa primary"]
+    K -->|GET sem cache válido| B["Nó B observa secondary"]
+    A -.->|TTL 300 s expira; próximo GET| K
+```
+
+O bundle não contém `InitialEntries` e não provisiona a KVM. O environment precisa possuir `orders-routing-config` e sua entrada antes de um teste real. Mudanças de configuração requerem responsável, revisão de valores permitidos, janela de propagação, observabilidade e plano de reversão. A KVM é uma opção de desenho, não um substituto automático para gestão de segredos.
+
+### Roteamento não é failover
+
+`secondary-route` seleciona um TargetEndpoint quando a configuração validada vale `secondary`; `primary-fallback` é a **rota padrão** para o valor validado `primary`. O nome `fallback` é apenas um rótulo XML: essa RouteRule não observa saúde, não tenta outro target após erro e não balanceia chamadas. Failover por indisponibilidade e balanceamento de carga exigem configuração explícita de servidores, regras de saúde e comportamento de retry/fallback apropriados ao desenho. Esses mecanismos não estão presentes neste bundle.
+
+Fontes oficiais desta seção: [API keys](https://cloud.google.com/apigee/docs/api-platform/security/api-keys), [VerifyAPIKey](https://cloud.google.com/apigee/docs/api-platform/reference/policies/verify-api-key-policy), [SpikeArrest](https://cloud.google.com/apigee/docs/api-platform/reference/policies/spike-arrest-policy), [Quota](https://cloud.google.com/apigee/docs/api-platform/reference/policies/quota-policy), [KeyValueMapOperations](https://cloud.google.com/apigee/docs/api-platform/reference/policies/key-value-map-operations-policy), [RouteRules](https://cloud.google.com/apigee/docs/api-platform/fundamentals/understanding-routes) e [balanceamento/failover](https://cloud.google.com/apigee/docs/api-platform/deploy/load-balancing-across-backend-servers).
 
 ## Estrutura do bundle e autoria
 

@@ -55,10 +55,11 @@ As notas são apoio para uma conversa, não texto para leitura integral. **Abert
 - Falhas em estado de erro deixam o pipeline normal e são tratadas no endpoint de origem. Após o envio, inclusive de erro, o PostClientFlow opcional aceita apenas MessageLogging; o laboratório não o configura.
 - A árvore mostrada é a estrutura tradicional de bundle XML do Apigee, não uma estrutura universal de gateways; `manifests/` não é um diretório padrão documentado e XML não é a única experiência de autoria da plataforma.
 - O `list-orders` intermediário executa somente uma `AssignMessage` que adiciona `x-api-operation`; não implementa lógica de negócio.
-- A API key é a credencial da aplicação. `client_id` contém a consumer key, enquanto os metadados de aplicação ficam em variáveis próprias; autenticação do usuário exige outro mecanismo.
-- Com `UseEffectiveCount=true`, SpikeArrest limita rajadas do proxy a `10ps` com janela deslizante regional; Quota limita consumo a 100/min por consumer key em janela móvel.
+- API Product delimita proxy e recursos; Developer App recebe consumer key; VerifyAPIKey valida estado e vínculo. A chave identifica credencial de aplicação, não usuário final nem autorização sobre um pedido.
+- Com `UseEffectiveCount=true`, SpikeArrest declara `10ps` sem Identifier, em janela deslizante e contagem regional, não global. Quota declara `100/min` em janela móvel com Identifier = consumer key, `Distributed=true` e `Synchronous=true`. Produto externo pode alterar escopo e limites efetivos por operação; sincronização tem custo de desempenho.
 - `x-api-key` é removido após a validação e não chega ao backend. Como o SpikeArrest está depois de VerifyAPIKey, chaves inválidas são rejeitadas antes de alcançar essa policy; proteção antecipada exige outro desenho.
-- A extensão `orders-routing` exige uma KVM existente, valida `backend-region`, usa `private.` e só então executa AssignMessage e RouteRules. A rota condicional vem antes do fallback sem condição.
+- A extensão `orders-routing` exige KVM de environment, valida `backend-region`, usa `private.` e só então executa AssignMessage e RouteRules. `ExpiryTimeInSecs=300` governa cache local por nó; UI/API não invalida esse cache e PUT por policy refresca só o nó da chamada.
+- `primary-fallback` é a rota padrão após validação, não failover por indisponibilidade nem balanceamento de carga.
 - O JWT é validado antes da remoção do header `Authorization`; o backend recebe somente o subject necessário ao exemplo.
 - O proxy avançado depende de JWKS privado e do Shared Flow implantado antes, no mesmo environment.
 - FaultRules pertencem ao endpoint da falha. O laboratório agrupa `JWT.failed` em 401, inclusive erros operacionais que requerem monitoramento separado em produção; proxy 500, conectividade 502 e backend com status preservado e corpo sanitizado.
@@ -74,8 +75,8 @@ Os tempos indicam uma **janela para explicação, demonstração e transição**
 - Slide 5: compare configuração e implantação com processamento de requisições; não descreva topologia física específica.
 - Slide 6: percorra consumidor, IdP, gateway e backend; ressalte o limite contextual da autorização de domínio.
 - Slide 9: começar pela ordem entre endpoints; depois explicar ordem interna, falha e PostClientFlow após o envio.
-- Slide 10: distinguir rajadas de consumo e explicar a consequência da verificação da chave antes do SpikeArrest.
-- Slide 11: seguir KVM → validação → AssignMessage → RouteRules e enfatizar que a plataforma não é executada localmente.
+- Slide 10: percorrer Product → App → chave → VerifyAPIKey; distinguir credencial de usuário, rajadas de consumo e o efeito da ordem das policies. Tratar sincronização e rotação como aprofundamento seletivo.
+- Slide 11: seguir KVM → validação → AssignMessage → RouteRules; apontar TTL local de 300 s, divergência transitória e a diferença entre rota padrão e failover. O diagrama de consistência está na documentação para consulta, sem demonstração de runtime.
 - Slide 12: aprofundar a fronteira de confiança após remoção do bearer, autorização versus autenticação, compatibilidade de Shared Flows e categorias de falhas. Explicar que AssignMessage/Set sobrescreve o header de subject com o valor validado, mas não protege contra acesso direto ao backend; restrições de acesso e autenticação entre serviços estão fora do laboratório.
 - Slide 13: manter Terraform conceitual; não abrir um treinamento de HCL.
 - Slide 15: 30 s básico, 75 s intermediário, 90 s avançado e 45 s de demonstração offline e validação. O [guia HTTP](http-scenarios.md) separa status configurado de resultado observado. As perguntas de previsão são pausas curtas incluídas nos tempos; discussões abertas ficam para o final. Se o terminal atrasar, use o guia aberto.
@@ -90,6 +91,8 @@ Use o slide 15 para uma **demonstração offline**, sem afirmar que houve uma ch
 ## Referências oficiais
 
 - [Execução dos Flows](https://cloud.google.com/apigee/docs/api-platform/fundamentals/what-are-flows)
+- [API keys e vínculo Product/App](https://cloud.google.com/apigee/docs/api-platform/security/api-keys)
+- [VerifyAPIKey](https://cloud.google.com/apigee/docs/api-platform/reference/policies/verify-api-key-policy)
 - [Terminologia dos planos](https://cloud.google.com/apigee/docs/api-platform/get-started/basic-concepts)
 - [Ciclo de implantação](https://cloud.google.com/apigee/docs/api-platform/deploy/ui-deploy-overview)
 - [Configuração de API Proxy](https://cloud.google.com/apigee/docs/api-platform/reference/api-proxy-configuration-reference)
@@ -99,4 +102,5 @@ Use o slide 15 para uma **demonstração offline**, sem afirmar que houve uma ch
 - [Quota](https://cloud.google.com/apigee/docs/api-platform/reference/policies/quota-policy)
 - [KeyValueMapOperations](https://cloud.google.com/apigee/docs/api-platform/reference/policies/key-value-map-operations-policy)
 - [Rotas](https://cloud.google.com/apigee/docs/api-platform/fundamentals/understanding-routes)
+- [Balanceamento e failover](https://cloud.google.com/apigee/docs/api-platform/deploy/load-balancing-across-backend-servers)
 - [Terraform `google_apigee_api`](https://registry.terraform.io/providers/hashicorp/google/latest/docs/resources/apigee_api)

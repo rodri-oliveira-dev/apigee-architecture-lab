@@ -136,6 +136,12 @@ class IntermediateBundleContractTests(unittest.TestCase):
             "verifyapikey.verify-api-key.client_id",
             quota.find("Identifier").get("ref"),
         )
+        self.assertEqual("rollingwindow", quota.get("type"))
+        self.assertEqual("true", quota.findtext("Distributed"))
+        self.assertEqual("true", quota.findtext("Synchronous"))
+        spike = ET.parse(self.bundle / "policies/spike-arrest.xml").getroot()
+        self.assertIsNone(spike.find("Identifier"))
+        self.assertEqual("true", spike.findtext("UseEffectiveCount"))
 
     def test_list_orders_conditional_flow_executes_safe_declarative_step(self):
         proxy = ET.parse(self.bundle / "proxies/default.xml").getroot()
@@ -216,6 +222,8 @@ class RoutingExtensionContractTests(unittest.TestCase):
         self.assertEqual("orders-routing-config", kvm.get("mapIdentifier"))
         self.assertEqual("true", kvm.get("continueOnError"))
         self.assertEqual("environment", kvm.findtext("Scope"))
+        self.assertEqual("300", kvm.findtext("ExpiryTimeInSecs"))
+        self.assertEqual(["Get"], [node.tag for node in kvm if node.tag in {"Get", "Put", "Delete"}])
         self.assertEqual("private.lab.backend.region", kvm.find("Get").get("assignTo"))
         self.assertEqual("backend-region", kvm.findtext("Get/Key/Parameter"))
 
@@ -233,6 +241,9 @@ class RoutingExtensionContractTests(unittest.TestCase):
         self.assertEqual('private.lab.backend.region = "secondary"', routes[0].findtext("Condition"))
         self.assertEqual("primary", routes[1].findtext("TargetEndpoint"))
         self.assertIsNone(routes[1].find("Condition"))
+        for name in ("primary", "secondary"):
+            target = ET.parse(self.bundle / f"targets/{name}.xml").getroot()
+            self.assertIsNone(target.find(".//LoadBalancer"))
 
         descriptor = ET.parse(self.bundle / "orders-routing.xml").getroot()
         self.assertEqual(

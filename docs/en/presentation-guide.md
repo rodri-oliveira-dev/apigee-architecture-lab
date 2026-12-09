@@ -55,9 +55,11 @@ The notes support a conversation rather than a verbatim reading. **Opening** and
 - Error state leaves the normal pipeline and uses FaultRules at the originating endpoint. The optional PostClientFlow runs after response delivery, including faults, and accepts only MessageLogging; the lab does not configure it.
 - The tree is a traditional Apigee XML bundle, not a universal gateway layout. `manifests/` is not a documented standard directory, and XML is not the platform's only authoring experience.
 - The intermediate `list-orders` flow runs one AssignMessage to add technical context; it executes no business logic.
-- An API key identifies a client application, not necessarily an end user. Quota uses the verified consumer key, so different keys have separate counters.
-- With `UseEffectiveCount=true`, the lab's SpikeArrest uses a regional sliding window for the proxy. Quota applies a rolling window per consumer key.
-- The `orders-routing` extension reads a pre-existing environment KVM into a private variable, validates it, enriches the request, and evaluates the conditional route before the unconditional fallback.
+- An API Product defines proxy/resources, a Developer App receives a consumer key, and VerifyAPIKey checks their association and status. The key is an application credential, not end-user identity or domain authorization.
+- `UseEffectiveCount=true` makes the lab's `10ps` SpikeArrest regional and sliding-window, without a per-client Identifier or global cross-region guarantee. Quota declares `100/min` with a rolling window, consumer-key Identifier, and synchronous distributed updates; the external API Product can affect effective scope and limits per operation.
+- Invalid keys fail before SpikeArrest. Credential rotation changes the Quota identifier; synchronous precision can cost throughput, while asynchronous accounting can permit temporary excess.
+- The `orders-routing` extension reads a pre-existing environment KVM into a private variable, validates it, enriches the request, and selects a route. Its 300-second TTL applies to each node's local cache; UI/API changes do not invalidate it, and policy PUT refreshes only the serving node.
+- `primary-fallback` is a default RouteRule after validation, not backend-health failover or load balancing.
 - Runtime requires trusted private JWKS and deployment of the Shared Flow before its consuming proxy in the same environment.
 - FaultRules belong to the endpoint where the fault occurs; DefaultFaultRule is the fallback when no specific rule executes.
 - Static validation cannot replace Apigee import, deployment, Debug, or runtime testing.
@@ -74,6 +76,8 @@ Start the deck and press `S`. Every slide has its own notes. The browser must al
 ## Official references
 
 - [Flow execution](https://cloud.google.com/apigee/docs/api-platform/fundamentals/what-are-flows)
+- [API keys and Product/App relationship](https://cloud.google.com/apigee/docs/api-platform/security/api-keys)
+- [VerifyAPIKey](https://cloud.google.com/apigee/docs/api-platform/reference/policies/verify-api-key-policy)
 - [Plane terminology](https://cloud.google.com/apigee/docs/api-platform/get-started/basic-concepts)
 - [Deployment lifecycle](https://cloud.google.com/apigee/docs/api-platform/deploy/ui-deploy-overview)
 - [API proxy configuration](https://cloud.google.com/apigee/docs/api-platform/reference/api-proxy-configuration-reference)
@@ -81,4 +85,5 @@ Start the deck and press `S`. Every slide has its own notes. The browser must al
 - [Fault handling](https://cloud.google.com/apigee/docs/api-platform/fundamentals/fault-handling)
 - [KeyValueMapOperations](https://cloud.google.com/apigee/docs/api-platform/reference/policies/key-value-map-operations-policy)
 - [Routes](https://cloud.google.com/apigee/docs/api-platform/fundamentals/understanding-routes)
+- [Load balancing and failover](https://cloud.google.com/apigee/docs/api-platform/deploy/load-balancing-across-backend-servers)
 - [Terraform `google_apigee_api`](https://registry.terraform.io/providers/hashicorp/google/latest/docs/resources/apigee_api)

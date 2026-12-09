@@ -333,18 +333,19 @@ Notas:
 
 <div class="pipeline"><b>Validar chave</b><i>→</i><span>remover <code>x-api-key</code></span><i>→</i><span>SpikeArrest</span><i>→</i><span>Quota por chave</span><i>→</i><span>correlação</span></div>
 
-<div class="flow-notes"><span><b>SpikeArrest:</b> 10ps por proxy (rajadas)</span><span><b>Quota:</b> 100/min por chave (consumo)</span></div>
+<div class="flow-notes"><span><b>API Product → Developer App → Consumer Key → VerifyAPIKey</b></span><span>Chave identifica a aplicação, não o usuário final.</span></div>
+<div class="flow-notes"><span><b>SpikeArrest:</b> 10ps regional, sem Identifier</span><span><b>Quota:</b> 100/min, Identifier = consumer key</span></div>
 
 Notas:
-**Mensagem principal:** SpikeArrest limita rajadas; Quota controla consumo por credencial. A ordem das policies define quais chamadas chegam a cada controle.
+**Mensagem principal:** API Product e Developer App dão contexto à consumer key; SpikeArrest protege contra rajadas e Quota contabiliza consumo segundo a configuração efetiva.
 
-**Abertura:** Uma chave inválida chega ao SpikeArrest neste pipeline? E duas chaves da mesma aplicação compartilham a mesma quota? Façam uma previsão antes de olharmos o XML.
+**Abertura:** Uma chave inválida chega ao SpikeArrest neste pipeline? Duas chaves da mesma aplicação compartilham o mesmo identificador de Quota? Façam uma previsão antes de olharmos o XML.
 
-**Explicação principal:** A sequência começa com `VerifyAPIKey`, que valida `x-api-key` e disponibiliza as variáveis associadas à credencial. Em seguida, removemos esse header para não repassá-lo ao backend. O `SpikeArrest` controla rajadas do proxy a `10ps`, usando contagem efetiva e janela deslizante regional. A `Quota` controla outra dimensão: até 100 chamadas por minuto para cada consumer key, em janela móvel. Por fim, adicionamos correlação.
+**Explicação principal:** Um API Product define quais proxies e recursos a Developer App pode consumir; a app recebe uma consumer key. `VerifyAPIKey` valida a chave apresentada em `x-api-key`, seu estado e o vínculo com o produto e recurso. A chave identifica a aplicação e sua credencial, não autentica o usuário final nem autoriza acesso a um pedido específico. Removemos o header antes do backend. O SpikeArrest declara `10ps` sem Identifier, com `UseEffectiveCount=true`: limita rajadas no proxy com contagem regional e janela deslizante. A Quota declara `100/min`, janela móvel, `Distributed=true` e `Synchronous=true`, particionada pelo `client_id` validado.
 
-**Contexto arquitetural:** Há um trade-off visível na ordem. Como a verificação vem antes do `SpikeArrest`, uma chave inválida falha antes de chegar a esse controle. Portanto, ele não limita essas tentativas neste desenho. Antecipar a proteção exigiria outro arranjo e mudaria o que conseguimos usar como identificador. Aqui, `client_id` contém a própria consumer key, não o identificador lógico da aplicação; duas chaves mantêm contadores distintos. As taxas são didáticas, não recomendações de capacidade.
+**Contexto arquitetural:** A verificação vem antes do SpikeArrest; chaves ausentes ou inválidas falham antes dele. Proteger tráfego não autenticado exige controle anterior apropriado, com outro escopo de identificação e risco de bloquear clientes legítimos; não há ordem universal. `UseEffectiveCount=true` coordena contagens entre processadores de uma região, não é promessa de limite global entre regiões. A Quota síncrona prioriza precisão de contagem distribuída, com custo potencial de latência, throughput e falha de processamento; a alternativa assíncrona admite excesso temporário. `client_id` é a consumer key: chaves diferentes, inclusive durante rotação, usam identificadores distintos. O produto de API pode definir escopo e limites por operação; o bundle não o provisiona. `10ps` e `100/min` são valores didáticos, não recomendações de capacidade.
 
-**Demonstração:** A resposta é não nos dois casos. Mostre o PreFlow e o Identifier da Quota. Compare a ordem atual com um controle de borda anterior à autenticação, sem propor uma ordem universal: proteger capacidade cedo e contabilizar somente credenciais válidas são objetivos distintos. Uma rotação de chave cria outro contador neste exemplo. Reserve uma pausa curta para a audiência justificar a escolha.
+**Demonstração:** A chave inválida não alcança o SpikeArrest. Mostre o PreFlow e o Identifier da Quota: duas chaves têm valores distintos, portanto não compartilham esse identificador; o contador efetivo ainda depende da configuração do produto. Compare proteção antecipada com contabilização de credenciais válidas. Na rotação, a nova chave não herda o uso registrado sob a antiga. Reserve uma pausa curta para justificar a escolha.
 
 **Arquivos demonstrados:** `examples/02-intermediate/apiproxy/proxies/default.xml`, `verify-api-key.xml`, `remove-api-key.xml`, `quota.xml` e `assign-list-orders-context.xml`.
 
@@ -373,18 +374,19 @@ Notas:
 </div>
 </div>
 
-<div class="pipeline"><b>KVM → variável privada</b><i>→</i><span>validar configuração</span><i>→</i><span>AssignMessage</span><i>→</i><span>secondary ou fallback primary</span></div>
+<div class="pipeline"><b>KVM → variável privada</b><i>→</i><span>validar configuração</span><i>→</i><span>AssignMessage</span><i>→</i><span>secondary ou rota padrão primary</span></div>
+<div class="flow-notes"><span><b>Cache local:</b> TTL 300 s por nó</span><span><b>Rota padrão ≠ failover</b> por falha do backend</span></div>
 
 Notas:
-**Mensagem principal:** Uma KVM pode externalizar configuração; RouteRules ordenadas selecionam TargetEndpoints sem alterar o contrato público.
+**Mensagem principal:** A KVM externaliza a seleção do target, mas o cache local pode produzir leituras temporariamente divergentes; rota padrão não é failover por indisponibilidade.
 
 **Abertura:** Se a KVM contiver um valor inesperado, queremos encaminhar ao backend padrão ou sinalizar uma falha? A extensão independente `orders-routing` demonstra a segunda escolha, mantendo o mesmo contrato público.
 
-**Explicação principal:** `get-backend-region` lê a chave não sensível `backend-region` da KVM de environment `orders-routing-config` e coloca o valor em `private.lab.backend.region`. Antes de rotear, validamos a configuração. Se a leitura falhar, a entrada estiver ausente ou o valor não for `primary` nem `secondary`, uma RaiseFault encerra o caminho normal de forma controlada. Só depois dessa validação o AssignMessage adiciona contexto técnico. A RouteRule condicional de `secondary` vem primeiro; a regra sem condição para `primary` fecha a lista como fallback.
+**Explicação principal:** `get-backend-region` lê `backend-region` da KVM de environment `orders-routing-config` para uma variável privada. `ExpiryTimeInSecs=300` controla o TTL do cache local de cada nó, não a validade da entrada persistida. A configuração é validada antes de enriquecer e rotear: ausente ou fora de `primary | secondary` gera RaiseFault. A RouteRule condicional escolhe `secondary`; `primary-fallback` é a rota padrão sem condição, alcançada apenas após validação. Ela não detecta indisponibilidade do backend nem faz failover.
 
-**Contexto arquitetural:** RouteRules são avaliadas de cima para baixo, e a primeira compatível vence. Sem a validação anterior, um valor incorreto poderia cair silenciosamente no fallback. A KVM e sua entrada não nascem com o bundle; são dependências do environment. No Apigee atual, as entradas de KVM são criptografadas, e o prefixo `private.` evita que o valor apareça em claro nas sessões de Debug. Ainda assim, uma KVM não é obrigatória para esse desenho nem substitui automaticamente um cofre de segredos.
+**Contexto arquitetural:** GET de KVM usa cache L1 por chave e nó. Uma alteração administrativa pela UI ou API não invalida os caches: nós podem observar valores diferentes até seus TTLs locais expirarem e um novo GET recarregar. Um PUT por policy atualiza o cache somente do nó que processou a chamada; também não propaga invalidação imediata aos outros. O exemplo só faz GET. Governar alterações exige owner, validação dos valores permitidos, janela de propagação e plano de reversão. A KVM e a entrada precisam existir no environment; entradas são criptografadas e `private.` evita exposição em Debug. Roteamento por configuração escolhe um destino antes da chamada; balanceamento e failover por saúde exigem configuração e critérios próprios, ausentes aqui.
 
-**Demonstração:** Peça que prevejam o resultado de primary, secondary e um valor inválido. Mostre as RouteRules: secondary escolhe o destino alternativo, primary usa o fallback e valor inválido interrompe antes do roteamento. Discuta quem governa alterações da KVM e por que fallback não deve mascarar configuração incorreta.
+**Demonstração:** Peça previsões para primary, secondary, ausente e inválido. Mostre a RouteRule padrão e pergunte se uma falha do backend faria o proxy trocar de target: não neste bundle. Use o diagrama de consistência na documentação para discutir uma alteração administrativa que dois nós veem em momentos diferentes; não simule execução do Apigee.
 
 **Arquivos demonstrados:** `examples/02-intermediate/orders-routing/apiproxy/` e `examples/02-intermediate/README.md`.
 

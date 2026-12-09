@@ -78,11 +78,40 @@ Official sources: [plane terminology](https://cloud.google.com/apigee/docs/api-p
 
 Policies are configuration, not substitutes for architecture decisions. Limits, ordering, conditions, identity, sensitive data, and observability need explicit criteria. Shared Flows reduce duplication but introduce deployment and versioning dependencies between artifacts.
 
+## Application identity and traffic counters
+
+An **API Product** defines the proxies and resources offered to a **Developer App**. App registration generates a **consumer key** (API key or app key), which the client sends in `x-api-key`. `VerifyAPIKey` checks the key and app status and their association with the product, proxy, and resource. `verifyapikey.verify-api-key.client_id` contains the presented key, while `verifyapikey.verify-api-key.developer.app.name` contains the app name. Neither value establishes the end user's identity or, by itself, authorizes access to a particular order. Domain authorization still needs an appropriate decision by the backend or another explicit mechanism.
+
+SpikeArrest declares `Rate=10ps` without an `Identifier`, so requests reaching that policy share a proxy-wide limit. `UseEffectiveCount=true` synchronizes counts among message processors **within a region** and uses a sliding window without fixed-interval smoothing; it is not a global cross-region limit. Quota declares `Allow=100`, `Interval=1`, `TimeUnit=minute`, `type=rollingwindow`, `Distributed=true`, and `Synchronous=true`. Its `Identifier` is the verified `client_id`, partitioning usage by consumer key: separate keys for one app, including a new key during rotation, do not share that identifier. The rolling window looks back over the previous minute rather than resetting on a clock boundary.
+
+The API Product is external to the bundle and can affect the effective Quota scope and values, including operation-level counters. Local XML establishes the declared identifier and parameters, not one aggregate per-app counter or an observed runtime limit. Synchronous distributed updates favor accounting precision but may cost latency, throughput, or processing reliability; asynchronous updates can allow temporary excess. The `10ps` and `100/min` values are teaching examples, not capacity recommendations.
+
+Because SpikeArrest follows `VerifyAPIKey`, missing or invalid keys fail before this burst control. Earlier protection against unauthenticated traffic is a separate design choice requiring a different identifier or a shared limit, with a potential impact on legitimate clients. After validation, AssignMessage removes `x-api-key` before routing.
+
 ## External configuration and multiple targets
 
 The independent `orders-routing` extension keeps one public contract while declaring two fictitious TargetEndpoints. `KeyValueMapOperations` reads the non-sensitive `backend-region` entry from an environment-scoped KVM into `private.lab.backend.region`. Retrieval uses `continueOnError="true"` only to reach a controlled RaiseFault when the KVM/entry cannot be read or the value is missing or unsupported. A conditional AssignMessage uses the validated variable for technical request context.
 
-RouteRules are evaluated top-down. The conditional `secondary-route` is declared first and the unconditional `primary-fallback` last. Validation prevents unsupported values from silently reaching the fallback. The KVM and entry must already exist in an Apigee environment; the bundle contains no `InitialEntries` and this repository performs no KVM operation.
+RouteRules are evaluated top-down. The conditional `secondary-route` is declared first and the unconditional `primary-fallback` last. Validation prevents unsupported values from silently reaching the default route.
+
+`ExpiryTimeInSecs=300` sets the TTL of the KVM entry in the L1 cache **local to each runtime node**, measured from its load/refresh. GET uses that cache until expiry; the next GET reloads the persisted value. An administrative UI/API update **does not invalidate** local caches. A policy PUT refreshes the cache only on the node handling that request; other nodes are not invalidated. Thus nodes can temporarily observe different values after an update. The 300 seconds are not a TTL on persisted data or a promise of instant global propagation. This bundle performs GET only.
+
+```mermaid
+flowchart LR
+    P["Before: KVM = primary"] --> A["Node A: cached primary"]
+    U["Admin updates via UI/API"] --> K["Persisted KVM = secondary"]
+    A -->|GET before local TTL| O["A observes primary"]
+    K -->|GET without valid cache| B["Node B observes secondary"]
+    A -.->|300 s TTL expires; next GET| K
+```
+
+The KVM and entry must already exist in the Apigee environment; the bundle contains no `InitialEntries` and performs no provisioning. Configuration changes need an owner, allowed-value review, propagation window, observability, and a rollback plan.
+
+### Routing is not failover
+
+`secondary-route` chooses a TargetEndpoint when the validated configuration is `secondary`; `primary-fallback` is the **default route** for validated `primary`. The name `fallback` is only an XML label: this RouteRule does not observe health, switch targets after an error, or balance calls. Failure-driven failover and load balancing require explicit server configuration, health criteria, and suitable retry/fallback behavior. They are absent from this bundle.
+
+Official sources for this section: [API keys](https://cloud.google.com/apigee/docs/api-platform/security/api-keys), [VerifyAPIKey](https://cloud.google.com/apigee/docs/api-platform/reference/policies/verify-api-key-policy), [SpikeArrest](https://cloud.google.com/apigee/docs/api-platform/reference/policies/spike-arrest-policy), [Quota](https://cloud.google.com/apigee/docs/api-platform/reference/policies/quota-policy), [KeyValueMapOperations](https://cloud.google.com/apigee/docs/api-platform/reference/policies/key-value-map-operations-policy), [RouteRules](https://cloud.google.com/apigee/docs/api-platform/fundamentals/understanding-routes), and [load balancing/failover](https://cloud.google.com/apigee/docs/api-platform/deploy/load-balancing-across-backend-servers).
 
 ## Bundle structure and authoring
 
