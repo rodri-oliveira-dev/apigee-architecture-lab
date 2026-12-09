@@ -1,6 +1,6 @@
 # Presentation guide — 28 minutes + questions
 
-The executable Brazilian Portuguese deck under [`presentation/`](../../presentation/README.md) has 16 slides for developers and architects who already work with Apigee. The planned talk takes 28 minutes; Q&A starts on the final slide and is not part of that duration.
+The executable Brazilian Portuguese deck under [`presentation/`](../../presentation/README.md) has 17 slides for developers and architects who already work with Apigee. The planned talk takes 28 minutes; Q&A starts on the final slide and is not part of that duration.
 
 ## Sources of truth
 
@@ -18,24 +18,27 @@ This is a technical deep dive, not a beginner course. Participants should be abl
 
 ## Sequence
 
-Opening and fundamentals (slides 1–8): 7 min; intermediate (9–10): 7 min; advanced (11): 4 min 30 s; deployment and guardrails (12–13): 3 min 30 s; demonstration (14): 4 min; conclusion (15): 2 min. Open Q&A remains outside the talk.
+Opening and fundamentals (slides 1–9): 7 min; intermediate (10–11): 7 min; advanced (12): 4 min 30 s; deployment and guardrails (13–14): 3 min 30 s; demonstration (15): 4 min; conclusion (16): 2 min. Open Q&A remains outside the talk.
 
 1. Google Cloud Apigee
-2. About the speaker
-3. The API problem
-4. API Gateway versus API Management
-5. Overall architecture
-6. Anatomy of an API Proxy in Apigee
-7. How an Apigee proxy's XML files relate
-8. Apigee Flow execution lifecycle
-9. Policies and traffic control
-10. KVM and multiple TargetEndpoints
-11. JWT, Shared Flows, and faults
-12. Terraform deployment lifecycle
-13. Architecture guardrails
-14. Repository demonstration
-15. A well-managed API makes decisions explicit
-16. Questions
+2. What we will explore
+3. About the speaker
+4. The API problem
+5. Control Plane and Runtime Plane
+6. Overall architecture and responsibility boundaries
+7. Anatomy of an API Proxy in Apigee
+8. How an Apigee proxy's XML files relate
+9. Apigee Flow execution lifecycle
+10. Policies and traffic control
+11. KVM and multiple TargetEndpoints
+12. JWT, Shared Flows, and faults
+13. Terraform deployment lifecycle
+14. Architecture guardrails
+15. Repository demonstration
+16. A well-managed API makes decisions explicit
+17. Questions
+
+The opening timings are 45 s for the cover, 25 s for the agenda, 45 s for the speaker, 35 s for the problem, 50 s each for the plane and responsibility slides, 40 s each for bundle anatomy and XML relationships, and 90 s for execution. These total 7 minutes; the remaining timings are unchanged.
 
 ## Narrative arc
 
@@ -46,7 +49,10 @@ The notes support a conversation rather than a verbatim reading. **Opening** and
 ## Technical points to preserve
 
 - A request crosses ProxyEndpoint before TargetEndpoint; a response crosses TargetEndpoint before ProxyEndpoint.
-- Inside every request or response pipeline, execution remains `PreFlow → Conditional Flow → PostFlow`.
+- The Control Plane configures revisions, environments, and products; the Runtime Plane processes API traffic. This conceptual distinction does not prescribe a physical topology, and deployments must propagate to runtime.
+- The consumer presents a call and credential; an identity provider issues identity when applicable; the gateway applies cross-cutting controls; the backend owns orders state, business rules, and domain authorization. This is contextual guidance.
+- Inside each request or response segment, execution remains `PreFlow → first matching Conditional Flow → PostFlow`; Steps follow declaration order.
+- Error state leaves the normal pipeline and uses FaultRules at the originating endpoint. The optional PostClientFlow runs after response delivery, including faults, and accepts only MessageLogging; the lab does not configure it.
 - The tree is a traditional Apigee XML bundle, not a universal gateway layout. `manifests/` is not a documented standard directory, and XML is not the platform's only authoring experience.
 - The intermediate `list-orders` flow runs one AssignMessage to add technical context; it executes no business logic.
 - An API key identifies a client application, not necessarily an end user. Quota uses the verified consumer key, so different keys have separate counters.
@@ -68,6 +74,8 @@ Start the deck and press `S`. Every slide has its own notes. The browser must al
 ## Official references
 
 - [Flow execution](https://cloud.google.com/apigee/docs/api-platform/fundamentals/what-are-flows)
+- [Plane terminology](https://cloud.google.com/apigee/docs/api-platform/get-started/basic-concepts)
+- [Deployment lifecycle](https://cloud.google.com/apigee/docs/api-platform/deploy/ui-deploy-overview)
 - [API proxy configuration](https://cloud.google.com/apigee/docs/api-platform/reference/api-proxy-configuration-reference)
 - [Shared Flows](https://cloud.google.com/apigee/docs/api-platform/fundamentals/shared-flows)
 - [Fault handling](https://cloud.google.com/apigee/docs/api-platform/fundamentals/fault-handling)

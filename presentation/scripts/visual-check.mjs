@@ -31,7 +31,7 @@ try {
   await page.waitForFunction(() => globalThis.Reveal?.isReady());
   await page.evaluate(() => Reveal.configure({ transition: "none", backgroundTransition: "none" }));
   const slideCount = await page.evaluate(() => Reveal.getTotalSlides());
-  if (slideCount !== 16) failures.push("Reveal.js renderizou " + slideCount + " slides; esperados: 16");
+  if (slideCount !== 17) failures.push("Reveal.js renderizou " + slideCount + " slides; esperados: 17");
 
   // Testa notas uma vez; não devem ser exibidas na projeção.
   try {
@@ -100,8 +100,8 @@ try {
             style.visibility !== "hidden" && Number(style.opacity) > 0 &&
             rect.width > 0 && rect.height > 0 && element.textContent.trim().length > 0;
         };
-        const primary = "h1,h2,h3,.about-bio,.about-role,.problem-card strong,.compare-card p,.stack-cards strong,.responsibility-stack strong,.guardrails strong,.takeaway,.questions-content p";
-        const secondary = ".eyebrow,.source-line,.legend-row span,.flow-notes span,.problem-card small,.guardrails small,.responsibility-stack small,.responsibility-stack span,.pipeline span,.pipeline b,.demo-path span,.demo-path small,.repo-links a,.profile-links a,.references span,.references a,.question-link a";
+        const primary = "h1,h2,h3,.about-bio,.about-role,.problem-card strong,.compare-card p,.stack-cards strong,.responsibility-stack strong,.guardrails strong,.takeaway,.questions-content p,.agenda-grid strong";
+        const secondary = ".eyebrow,.source-line,.legend-row span,.flow-notes span,.responsibility-row span,.agenda-grid small,.problem-card small,.guardrails small,.responsibility-stack small,.responsibility-stack span,.pipeline span,.pipeline b,.demo-path span,.demo-path small,.repo-links a,.profile-links a,.references span,.references a,.question-link a";
         const undersized = [];
         for (const [selector, minimum] of [[primary, limits.primaryMinPx], [secondary, limits.secondaryMinPx]]) {
           for (const element of slide.querySelectorAll(selector)) {
@@ -177,7 +177,7 @@ try {
   if (mobile.documentWidth > mobile.viewportWidth + 1) {
     mobileIssues.push("overflow horizontal no documento");
   }
-  if (mobile.slides !== 16) mobileIssues.push("contagem de slides divergente");
+  if (mobile.slides !== 17) mobileIssues.push("contagem de slides divergente");
   results.push({ viewport: "390x844", ...mobile, issues: mobileIssues });
   if (mobileIssues.length) {
     failures.push("390x844: " + mobileIssues.join("; ") + " " + JSON.stringify(mobile));
@@ -187,7 +187,7 @@ try {
 } finally {
   await browser.close();
   writeFileSync(join(outputRoot, "report.json"), JSON.stringify({
-    url, expectedSlides: 16, viewports, failures, results
+    url, expectedSlides: 17, viewports, failures, results
   }, null, 2) + "\n");
 }
 
@@ -195,5 +195,5 @@ if (failures.length) {
   console.error("Inspeção visual encontrou " + failures.length + " problema(s):\n- " + failures.join("\n- "));
   process.exitCode = 1;
 } else {
-  console.log("Inspeção visual aprovada: 16 slides em " + viewports.length + " resoluções, Speaker View, cortes e legibilidade.");
+  console.log("Inspeção visual aprovada: 17 slides em " + viewports.length + " resoluções, Speaker View, cortes e legibilidade.");
 }

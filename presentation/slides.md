@@ -1,4 +1,4 @@
-<!-- .slide: class="title-slide" data-timing="60" -->
+<!-- .slide: class="title-slide" data-timing="45" -->
 
 <div class="eyebrow">ARQUITETURA DE APIs · LABORATÓRIO DECLARATIVO</div>
 
@@ -28,7 +28,33 @@ Notas:
 
 **Arquivos demonstrados:** `README.md`, `examples/` e `presentation/slides.md`.
 
-**Transição:** Antes de seguir essa API, vale explicar rapidamente de onde vem o olhar que vou usar nesta conversa.
+**Transição:** Primeiro, o mapa do percurso; depois, de onde vem o olhar que vou usar nesta conversa.
+
+---
+
+<!-- .slide: class="agenda-slide" data-timing="25" -->
+
+<div class="eyebrow">PERCURSO · 28 MINUTOS</div>
+
+## O que vamos explorar
+
+<div class="agenda-grid">
+  <div><span>01</span><strong>Fundamentos arquiteturais</strong><small>Responsabilidades e modelo de execução</small></div>
+  <div><span>02</span><strong>Policies e roteamento</strong><small>Identidade, tráfego e configuração</small></div>
+  <div><span>03</span><strong>Segurança e resiliência</strong><small>Confiança, reuso e tratamento de falhas</small></div>
+  <div><span>04</span><strong>Governança e operação</strong><small>Implantação, observabilidade e decisões</small></div>
+</div>
+
+Notas:
+**Mensagem principal:** Quatro blocos conectam a fronteira arquitetural às decisões de operação da API fictícia de pedidos.
+
+**Abertura:** O percurso tem quatro partes: fundamentos, policies e roteamento, segurança e resiliência, governança e operação.
+
+**Explicação principal:** Como vocês já usam Apigee, vamos revisar o modelo de execução rapidamente e concentrar a conversa nas decisões, nos trade-offs e nos limites dos exemplos. Perguntas mais longas ficam para o final.
+
+**Arquivos demonstrados:** Nenhum.
+
+**Transição:** Antes dos bundles, uma apresentação pessoal breve.
 
 ---
 
@@ -70,7 +96,7 @@ Notas:
 
 ---
 
-<!-- .slide: data-timing="45" -->
+<!-- .slide: data-timing="35" -->
 
 ## APIs crescem. A complexidade também.
 
@@ -98,34 +124,34 @@ Notas:
 
 ---
 
-<!-- .slide: data-timing="40" -->
+<!-- .slide: data-timing="50" -->
 
-## Gateway executa. Management governa.
+## Control Plane e Runtime Plane
 
 <div class="compare">
   <div class="compare-card accent-cyan">
-    <span class="kicker">API GATEWAY</span>
-    <h3>No caminho da chamada</h3>
-    <p>Recebe, aplica controles e roteia o tráfego.</p>
+    <span class="kicker">RUNTIME PLANE · PROCESSAMENTO</span>
+    <h3>Gateway processa requisições</h3>
+    <p>Executa flows e policies; encaminha ao backend.</p>
   </div>
   <div class="plus">+</div>
   <div class="compare-card accent-violet">
-    <span class="kicker">API MANAGEMENT</span>
-    <h3>Ao redor do ciclo de vida</h3>
-    <p>Produtos, publicação, analytics, governança e evolução.</p>
+    <span class="kicker">CONTROL PLANE · GESTÃO</span>
+    <h3>Configura e implanta</h3>
+    <p>Revisões, ambientes e produtos; governa o ciclo de vida.</p>
   </div>
 </div>
 
-<p class="takeaway"><strong>Apigee combina os dois.</strong> O laboratório focaliza a configuração declarativa do runtime.</p>
+<p class="takeaway"><strong>API Management integra ambos.</strong> Planos descrevem responsabilidades, não uma topologia física universal.</p>
 
 Notas:
-**Mensagem principal:** O gateway é uma parte do API Management; não devemos atribuir ao componente de execução toda a capacidade da plataforma.
+**Mensagem principal:** Control Plane configura e governa; Runtime Plane processa tráfego. API Management engloba ambos e o ciclo de vida das APIs.
 
-**Abertura:** Gateway e API Management aparecem muitas vezes como sinônimos. Eles se relacionam, mas não têm o mesmo alcance.
+**Abertura:** Gateway e API Management aparecem muitas vezes como sinônimos. A separação entre Control Plane e Runtime Plane ajuda a localizar cada responsabilidade.
 
-**Explicação principal:** O gateway participa do caminho da chamada. Ele recebe a requisição, aplica as policies configuradas e decide o roteamento. API Management olha também para o que existe ao redor desse caminho: produtos de API, publicação, onboarding de aplicações, analytics, governança e evolução. O Apigee reúne essas capacidades, mas os XMLs deste laboratório mostram principalmente o runtime.
+**Explicação principal:** No Control Plane, criamos configuração, importamos revisões e solicitamos a implantação em ambientes. No Runtime Plane, a revisão implantada processa requisições: executa flows e policies e encaminha mensagens. API Management abrange ainda produtos, publicação, analytics e governança da evolução. Os XMLs deste laboratório descrevem principalmente o comportamento desejado no runtime.
 
-**Contexto arquitetural:** Por que insistir nessa separação? Porque colocar um gateway no ambiente não cria governança por si só. Ainda precisamos definir produtos, responsabilidades, observabilidade e processos de mudança. A ferramenta oferece mecanismos; a organização continua responsável pelas decisões.
+**Contexto arquitetural:** Esta é uma divisão de responsabilidades, não um desenho de máquinas ou redes. A distribuição física varia entre Apigee gerenciado e hybrid; não inferimos topologia a partir deste slide. Publicar uma configuração também não comprova que todos os processadores já a receberam: a implantação é eventualmente consistente e requer verificação de prontidão. A ferramenta oferece mecanismos; a organização define responsabilidades, observabilidade e processos de mudança.
 
 **Arquivos demonstrados:** `README.md` e `README.en.md`, seção de gateway versus management.
 
@@ -133,7 +159,7 @@ Notas:
 
 ---
 
-<!-- .slide: data-timing="45" -->
+<!-- .slide: data-timing="50" -->
 
 ## Uma fronteira entre consumidor e backend
 
@@ -141,22 +167,23 @@ Notas:
   {{mermaid:docs/pt-br/architecture.md|1|architecture|Consumidor, Apigee e backend}}
 </div>
 
-<div class="legend-row">
-  <span><b>Contrato</b> voltado ao consumidor</span>
-  <span><b>Policies</b> no pipeline</span>
-  <span><b>Target</b> desacoplado</span>
+<div class="responsibility-row">
+  <span><b>Consumidor</b> chama o contrato</span>
+  <span><b>Gateway</b> aplica controles transversais</span>
+  <span><b>IdP</b> emite identidade</span>
+  <span><b>Backend</b> decide o domínio</span>
 </div>
 
 <div class="source-line">Fonte: <code>docs/pt-br/architecture.md</code> · {{github:docs/pt-br/architecture.md|Ver documentação}}</div>
 
 Notas:
-**Mensagem principal:** O API Proxy cria uma fronteira programável sem substituir o backend nem esconder as dependências do ambiente.
+**Mensagem principal:** Consumidor, gateway, provedor de identidade e backend possuem responsabilidades distintas; o limite exato depende do contexto.
 
 **Abertura:** Vamos seguir uma chamada de pedidos da esquerda para a direita. O desenho é simples, mas cada bloco responde a uma pergunta diferente.
 
-**Explicação principal:** Primeiro, o hostname associado ao environment group recebe a conexão. O ProxyEndpoint representa a interface voltada ao consumidor e executa seus flows. Depois, uma RouteRule escolhe um TargetEndpoint, que encapsula a conexão com o backend. As policies participam desses pipelines como Steps configurados. Percebam que o proxy não substitui o backend. Ele organiza a passagem até ele.
+**Explicação principal:** O consumidor chama o contrato e apresenta credenciais. O provedor de identidade emite o token quando esse modelo se aplica; o gateway valida o que a política da API exige, executa controles transversais e roteia. O backend detém estado, regras de pedidos e autorização de domínio por operação ou recurso. No proxy, o ProxyEndpoint expõe a interface, a RouteRule escolhe o TargetEndpoint e os Steps executam policies. Essa separação orienta a revisão; não é uma regra universal para toda integração.
 
-**Contexto arquitetural:** Separar interface pública e conexão de destino permite mudar URL, TLS ou configuração do backend com menos impacto sobre os consumidores. Mas desacoplamento não significa ausência de dependências. O ambiente, o target e as credenciais continuam existindo; apenas deixamos essas relações explícitas no lugar adequado.
+**Contexto arquitetural:** O gateway pode aplicar autorização técnica de escopo ou produto, mas não deve absorver indiscriminadamente persistência, regra de negócio ou autorização de domínio. Há exceções justificáveis, como composição ou transformação na borda; custo, acoplamento e ownership precisam ser explícitos. Separar contrato público e conexão de destino reduz impacto de mudanças, mas não elimina dependências de ambiente, target e credenciais.
 
 **Demonstração:** Percorra o Mermaid da esquerda para a direita. Ao chegar ao target, mencione que o destino `.invalid` é fictício. Use apenas o diagrama projetado e deixe os arquivos para consulta posterior.
 
@@ -166,7 +193,7 @@ Notas:
 
 ---
 
-<!-- .slide: data-timing="45" -->
+<!-- .slide: data-timing="40" -->
 
 ## Anatomia de um API Proxy no Apigee
 
@@ -211,7 +238,7 @@ Notas:
 
 ---
 
-<!-- .slide: data-timing="50" -->
+<!-- .slide: data-timing="40" -->
 
 ## Como os XMLs de um proxy Apigee se relacionam
 
@@ -260,21 +287,22 @@ Notas:
 <div class="flow-notes">
   <span><b>Request:</b> ProxyEndpoint → TargetEndpoint</span>
   <span><b>Response:</b> TargetEndpoint → ProxyEndpoint</span>
-  <span><b>Ordem interna:</b> PreFlow → Conditional → PostFlow</span>
+  <span><b>Em cada segmento:</b> PreFlow → 1º Conditional compatível → PostFlow</span>
+  <span><b>Falha:</b> FaultRules · <b>após envio:</b> PostClientFlow</span>
 </div>
 
 <div class="source-line"><code>docs/pt-br/architecture.md</code> · {{github:docs/pt-br/architecture.md|Ver sequência completa}}</div>
 
 Notas:
-**Mensagem principal:** A resposta percorre os endpoints em ordem inversa, mas a execução interna continua PreFlow, primeiro Conditional Flow compatível e PostFlow.
+**Mensagem principal:** A ordem entre endpoints se inverte na resposta; a ordem interna se mantém, falhas desviam para FaultRules e o PostClientFlow ocorre após o envio.
 
 **Abertura:** Na volta do backend, a ordem PreFlow, Conditional Flow e PostFlow também se inverte? Pensem por alguns segundos. Depois vamos ler o diagrama em duas camadas: entre os endpoints e dentro de cada endpoint.
 
-**Explicação principal:** No request, passamos primeiro pelo ProxyEndpoint e depois pelo TargetEndpoint. Na response, o caminho entre eles se inverte. Agora vem o detalhe que merece ênfase: dentro de cada pipeline, a ordem continua sendo PreFlow, primeiro Conditional Flow compatível e PostFlow. Não invertemos essa sequência interna só porque a mensagem está voltando. E, dentro de um flow, os Steps executam na ordem declarada.
+**Explicação principal:** No request, ProxyEndpoint precede TargetEndpoint; na response, TargetEndpoint precede ProxyEndpoint. Dentro de cada segmento, a sequência é PreFlow, primeiro Conditional Flow compatível e PostFlow; os Steps seguem a ordem declarada. Uma condição falsa pula aquele flow. Após enviar a resposta ao consumidor, o PostClientFlow opcional do ProxyEndpoint pode executar MessageLogging.
 
-**Contexto arquitetural:** A posição de uma policy muda o contexto disponível e, portanto, pode mudar o resultado. Também há uma saída lateral importante: quando uma falha interrompe o fluxo normal, a execução segue para o tratamento de erros. Ela não continua inocentemente pelos próximos Steps.
+**Contexto arquitetural:** Uma falha com `continueOnError="false"` abandona o pipeline normal; as FaultRules são avaliadas no endpoint onde ela ocorreu. O PostClientFlow também executa após uma resposta de erro e aceita somente MessageLogging. Ele serve a registro posterior ao envio, inclusive métricas de tempo concluído, e não modifica a resposta já entregue. Nenhum bundle do laboratório o configura. Respostas HTTP do backend e falhas de transporte podem seguir caminhos distintos conforme a configuração do target.
 
-**Demonstração:** Resposta: não. Só a ordem entre endpoints se inverte. Use o diagrama e destaque a primeira condição compatível; o exemplo list-orders acrescenta contexto técnico apenas ao GET /.
+**Demonstração:** Resposta: não. Siga as duas setas do diagrama, a saída lateral de falha e a etapa após o cliente receber a resposta. Destaque a primeira condição compatível; `list-orders` acrescenta contexto técnico apenas ao GET /.
 
 **Arquivos demonstrados:** `docs/pt-br/architecture.md` e `examples/02-intermediate/apiproxy/proxies/default.xml`.
 

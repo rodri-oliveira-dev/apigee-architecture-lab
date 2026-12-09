@@ -4,18 +4,41 @@
 
 O laboratório separa contrato público, processamento do gateway e conexão de destino. O Apigee não substitui o backend: ele forma uma camada de gestão e aplicação de políticas.
 
+### Planos de responsabilidade
+
+O **Control Plane** concentra configuração e gestão: autoria e importação de revisões, solicitação de implantação em environments, produtos de API e mecanismos de governança do ciclo de vida. O **Runtime Plane** recebe e processa o tráfego da API segundo a revisão implantada, incluindo flows, policies e roteamento. API Management atravessa esses dois conjuntos de responsabilidades; analytics e observabilidade alimentam decisões sobre a evolução da API. Implantar uma revisão é uma ação de gestão cujo efeito precisa alcançar o runtime; a propagação é eventualmente consistente.
+
+Essa divisão é conceitual. Ela não afirma que existem exatamente dois servidores, redes ou clusters, nem determina a localização física dos componentes. Apigee gerenciado e Apigee hybrid têm topologias e responsabilidades operacionais diferentes.
+
+### Responsabilidades na API de pedidos
+
+| Participante | Responsabilidade ilustrativa | Limite a revisar |
+|---|---|---|
+| Consumidor | Chamar o contrato e apresentar a credencial exigida. | A credencial da aplicação não representa automaticamente o usuário. |
+| Provedor de identidade | Emitir tokens e publicar material de verificação quando JWT fizer parte do desenho. | Emitir identidade não decide acesso a um pedido específico. |
+| Gateway / API Proxy | Validar credenciais e claims configurados, aplicar controles transversais, enriquecer e rotear. | Evitar absorver indiscriminadamente regra de negócio, persistência e autorização de domínio. |
+| Backend | Processar pedidos, manter estado e decidir autorização por operação ou recurso. | Confiar em contexto propagado exige proteger a chamada entre gateway e backend. |
+
+Esta é uma orientação contextual para o laboratório, não uma divisão universal. Transformações ou composição na borda podem ser justificadas; ownership, latência e acoplamento devem ser avaliados explicitamente.
+
 ```mermaid
 flowchart LR
-    U[Consumidor] -->|HTTPS| G[Environment group / hostname]
+    U[Consumidor] -->|HTTPS| G[Hostname / environment group]
     G --> P[ProxyEndpoint]
     P -->|RouteRule| T[TargetEndpoint]
-    T -.-> B[Backend fictício]
-    P --- C[Policies: segurança e tráfego]
+    T --> B[Backend de pedidos]
+    I[Provedor de identidade] -.->|emite token| U
+    I -.->|chaves de verificação| P
+    P --- C[Policies transversais]
 ```
 
 ## Ciclo de uma mensagem
 
-No request, o fluxo atravessa ProxyEndpoint e TargetEndpoint antes do backend. Na resposta, a travessia entre endpoints ocorre no sentido inverso: primeiro o TargetEndpoint e depois o ProxyEndpoint. Em cada pipeline de request ou response, porém, a ordem interna permanece `PreFlow → Conditional Flow → PostFlow`. Somente o primeiro Conditional Flow cuja condição for verdadeira executa em cada segmento. Dentro de cada Flow, os Steps executam na ordem declarada; um erro com `continueOnError="false"` abandona o pipeline normal.
+No request, o fluxo atravessa ProxyEndpoint e TargetEndpoint antes do backend. Na resposta, a travessia entre endpoints ocorre no sentido inverso: primeiro o TargetEndpoint e depois o ProxyEndpoint. Em cada segmento de request ou response, porém, a ordem interna permanece `PreFlow → primeiro Conditional Flow compatível → PostFlow`. A condição de cada flow é avaliada na ordem declarada; somente o primeiro compatível executa naquele segmento, e um flow sem condição pode funcionar como caso final. Dentro de cada flow, os Steps executam na ordem declarada.
+
+Uma falha que coloca o proxy em estado de erro, como uma policy com `continueOnError="false"`, interrompe o pipeline normal e aciona o tratamento por FaultRules no endpoint onde ocorreu. Com `continueOnError="true"`, a falha de uma policy pode permanecer no flow normal e requer tratamento explícito. Respostas HTTP do backend e falhas de transporte dependem também de `success.codes` e da configuração do TargetEndpoint; não devem ser tratadas como o mesmo evento.
+
+Depois de enviar a resposta ao consumidor, o **PostClientFlow** opcional do ProxyEndpoint pode executar `MessageLogging`, inclusive após uma resposta de erro. Apenas essa policy pode ser anexada ao PostClientFlow. É útil para registrar dados conhecidos somente depois do envio, como o instante final da transmissão; não altera a resposta já entregue. Os bundles deste laboratório não configuram PostClientFlow.
 
 ```mermaid
 flowchart TB
@@ -23,7 +46,8 @@ flowchart TB
         direction RL
         B2[Backend] --> TS["TargetEndpoint<br/>Pre → Conditional → Post"]
         TS --> PS["ProxyEndpoint<br/>Pre → Conditional → Post"]
-        PS --> A2[Consumidor]
+        PS --> A2[Consumidor recebe resposta]
+        A2 -.->|após envio| PC["PostClientFlow opcional<br/>MessageLogging"]
     end
     subgraph REQ[Request]
         direction LR
@@ -39,7 +63,12 @@ flowchart LR
     B -->|verdadeira| C[Conditional Flow]
     B -->|falsa| D[PostFlow]
     C --> D
+    C -.->|falha em estado de erro| F[FaultRules no endpoint de origem]
+    A -.->|falha em estado de erro| F
+    D -.->|falha em estado de erro| F
 ```
+
+Fontes oficiais: [terminologia dos planos](https://cloud.google.com/apigee/docs/api-platform/get-started/basic-concepts), [configuração e sequência dos flows](https://cloud.google.com/apigee/docs/api-platform/reference/api-proxy-configuration-reference), [PostClientFlow e ordem dos flows](https://cloud.google.com/apigee/docs/api-platform/fundamentals/what-are-flows), [tratamento de falhas](https://cloud.google.com/apigee/docs/api-platform/fundamentals/fault-handling) e [ciclo de implantação](https://cloud.google.com/apigee/docs/api-platform/deploy/ui-deploy-overview).
 
 ## Progressão do desenho
 
