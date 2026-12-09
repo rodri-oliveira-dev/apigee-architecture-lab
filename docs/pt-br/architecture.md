@@ -128,10 +128,14 @@ Uma falha de policy com `continueOnError="false"` tira a mensagem do pipeline no
 No módulo avançado, as responsabilidades ficam pequenas e explícitas:
 
 - o ProxyEndpoint devolve 401 para `JWT.failed` e 500 genérico para outras falhas locais não tratadas;
-- uma falha de conexão no TargetEndpoint, sem resposta HTTP do backend, devolve 502 genérico;
+- a `DefaultFaultRule` do TargetEndpoint devolve 502 genérico a falhas não tratadas naquele endpoint, entre elas falhas de conexão sem resposta HTTP; ela não seleciona exclusivamente conectividade;
 - respostas HTTP 4xx/5xx do backend percorrem o response flow porque `success.codes` foi configurado para 1xx–5xx; uma policy preserva o status e substitui o payload por uma mensagem neutra.
 
 O uso amplo de `success.codes` é uma simplificação didática. Em uma API real, os códigos aceitos e o contrato de erro precisam ser definidos por backend e operação.
+
+A [documentação oficial de FaultRules](https://cloud.google.com/apigee/docs/api-platform/fundamentals/fault-handling) define avaliação **de baixo para cima no ProxyEndpoint** e **de cima para baixo no TargetEndpoint**. A primeira condição externa verdadeira vence. A `DefaultFaultRule` executa quando nenhuma regra específica executa; `AlwaysEnforce=true` poderia executá-la também depois de outra regra, com a exceção documentada para RaiseFault. Este bundle possui uma FaultRule JWT no proxy, nenhuma FaultRule específica no target e nenhuma configuração de AlwaysEnforce. Erro em estado de falha não retorna ao flow normal. Já respostas HTTP 4xx/5xx do backend seguem o response flow por causa de `success.codes=1xx,2xx,3xx,4xx,5xx` e são sanitizadas mantendo o status.
+
+O [módulo avançado](../../examples/03-advanced/README.md) traz o diagrama de bypass, o contrato de erros e os limites de confiança. JWT é formato de token; OAuth 2.0 define fluxos de autorização, sem formato JWT obrigatório. Verificar assinatura, issuer, audience, claims obrigatórios e expiração autentica a identidade técnica sob esse contrato, mas não autoriza operação, conta, contrato ou pedido. O laboratório remove o bearer e sobrescreve o header de subject; não implementa controle de rede, autenticação entre serviços, proteção externa de integridade do contexto, autorização de domínio ou ciclo de vida do JWKS.
 
 ## Fronteira do laboratório
 

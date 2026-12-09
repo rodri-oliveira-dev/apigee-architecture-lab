@@ -63,7 +63,7 @@ checkLocalReferences(index, outputRoot, "index.html");
 checkLocalReferences(slides, outputRoot, "slides.md");
 
 const slideCount = slides ? slides.split(/^---$/m).length : 0;
-if (slideCount !== 17) failures.push(`quantidade de slides esperada: 17; encontrada: ${slideCount}`);
+if (slideCount !== 18) failures.push(`quantidade de slides esperada: 18; encontrada: ${slideCount}`);
 const sections = slides.split(/^---$/m);
 if (!sections[1]?.includes("## O que vamos explorar") || !sections[2]?.includes("## Sobre mim")) {
   failures.push("agenda deve ficar entre a capa e Sobre mim");
@@ -99,7 +99,7 @@ if (!index.includes('data-separator-notes="^Notas?:"') || !index.includes("Revea
   failures.push("Speaker View e separador de notas não estão configurados");
 }
 
-for (const name of ["architecture.svg", "message-lifecycle.svg", "advanced-flow.svg", "deployment-lifecycle.svg"]) {
+for (const name of ["architecture.svg", "message-lifecycle.svg", "trust-boundary.svg", "deployment-lifecycle.svg"]) {
   const path = resolve(outputRoot, "assets", "diagrams", name);
   const svg = read(path);
   if (svg && !/<svg[\s>]/.test(svg)) failures.push(`${name}: conteúdo SVG inválido`);

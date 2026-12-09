@@ -269,6 +269,11 @@ body,
 
 .advanced-slide { grid-template-columns: 0.92fr 1.08fr; }
 .advanced-slide .diagram-frame img { max-height: 305px; }
+.fault-map { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.4em; }
+.fault-map > div { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 0.44em 0.55em; min-width: 0; }
+.fault-map b { color: var(--cyan); display: block; font-size: 0.72em; }
+.fault-map span { display: block; font-size: 0.48em; font-weight: 700; }
+.fault-map small { color: var(--muted); display: block; font-size: 0.38em; line-height: 1.2; }
 .responsibility-stack { display: grid; gap: 0.45em; }
 .responsibility-stack > div { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 0.55em 0.7em; }
 .responsibility-stack span { color: var(--cyan); display: block; font-size: 0.4em; font-weight: 800; letter-spacing: 0.1em; }

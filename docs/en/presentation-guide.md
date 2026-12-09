@@ -1,6 +1,6 @@
 # Presentation guide — 28 minutes + questions
 
-The executable Brazilian Portuguese deck under [`presentation/`](../../presentation/README.md) has 17 slides for developers and architects who already work with Apigee. The planned talk takes 28 minutes; Q&A starts on the final slide and is not part of that duration.
+The executable Brazilian Portuguese deck under [`presentation/`](../../presentation/README.md) has 18 slides for developers and architects who already work with Apigee. The planned talk takes 28 minutes; Q&A starts on the final slide and is not part of that duration.
 
 ## Sources of truth
 
@@ -18,7 +18,7 @@ This is a technical deep dive, not a beginner course. Participants should be abl
 
 ## Sequence
 
-Opening and fundamentals (slides 1–9): 7 min; intermediate (10–11): 7 min; advanced (12): 4 min 30 s; deployment and guardrails (13–14): 3 min 30 s; demonstration (15): 4 min; conclusion (16): 2 min. Open Q&A remains outside the talk.
+Opening and fundamentals (slides 1–9): 6 min 10 s; intermediate (10–11): 7 min; advanced (12–13): 6 min; deployment and guardrails (14–15): 3 min 10 s; demonstration (16): 4 min; conclusion (17): 1 min 40 s. Open Q&A remains outside the talk.
 
 1. Google Cloud Apigee
 2. What we will explore
@@ -31,14 +31,15 @@ Opening and fundamentals (slides 1–9): 7 min; intermediate (10–11): 7 min; a
 9. Apigee Flow execution lifecycle
 10. Policies and traffic control
 11. KVM and multiple TargetEndpoints
-12. JWT, Shared Flows, and faults
-13. Terraform deployment lifecycle
-14. Architecture guardrails
-15. Repository demonstration
-16. A well-managed API makes decisions explicit
-17. Questions
+12. Identity and trust boundaries
+13. Reuse and fault handling
+14. Terraform deployment lifecycle
+15. Architecture guardrails
+16. Repository demonstration
+17. A well-managed API makes decisions explicit
+18. Questions
 
-The opening timings are 45 s for the cover, 25 s for the agenda, 45 s for the speaker, 35 s for the problem, 50 s each for the plane and responsibility slides, 40 s each for bundle anatomy and XML relationships, and 90 s for execution. These total 7 minutes; the remaining timings are unchanged.
+The opening timings are 45 s for the cover, 25 s for the agenda, 35 s for the speaker, 30 s for the problem, 40 s for planes, 45 s for responsibilities, 35 s each for bundle anatomy and XML relationships, and 80 s for execution. These total 6 min 10 s. The advanced pair receives 3 min each; the full talk remains 28 minutes.
 
 ## Narrative arc
 
@@ -61,13 +62,15 @@ The notes support a conversation rather than a verbatim reading. **Opening** and
 - The `orders-routing` extension reads a pre-existing environment KVM into a private variable, validates it, enriches the request, and selects a route. Its 300-second TTL applies to each node's local cache; UI/API changes do not invalidate it, and policy PUT refreshes only the serving node.
 - `primary-fallback` is a default RouteRule after validation, not backend-health failover or load balancing.
 - Runtime requires trusted private JWKS and deployment of the Shared Flow before its consuming proxy in the same environment.
-- FaultRules belong to the endpoint where the fault occurs; DefaultFaultRule is the fallback when no specific rule executes.
+- FaultRules belong to the endpoint where the fault occurs: ProxyEndpoint evaluates bottom to top and TargetEndpoint top to bottom. DefaultFaultRule is a broad fallback; this lab does not use `AlwaysEnforce`.
+- JWT is a token format and does not prove an OAuth 2.0 flow. Verified identity does not authorize an operation, account, contract, or resource. The bundle removes the bearer and overwrites the forwarded subject; access restrictions, authenticated service communication, context integrity and domain authorization are recommendations, not implemented controls.
+- The teaching contract maps every `JWT.failed` to 401 (without `WWW-Authenticate`) and every unhandled target fault to 502. It does not implement domain 403, temporary-unavailability 503 or timeout 504. Intermediate traffic policies can emit 429; backend HTTP 4xx/5xx keep their status and have their payload sanitized.
 - Static validation cannot replace Apigee import, deployment, Debug, or runtime testing.
 - Terraform remains conceptual: versioned bundle, official import/deployment resources, dependencies, environment promotion, and protected remote state.
 
 ## Discussion prompts
 
-Ask whether an invalid key reaches SpikeArrest, whether two keys share a quota, what happens with an invalid KVM value, and how the backend can trust a forwarded subject after token removal. Authentication is not authorization. AssignMessage/Set replaces the incoming subject header after verification, but does not prevent direct backend access; production trust requires appropriate access restrictions and authenticated communication, neither of which is implemented here. Discuss Shared Flow compatibility and distinguish backend HTTP responses from transport and operational JWT/JWKS failures. Keep the examples explicitly static and do not present predictions as observed runtime behavior.
+Ask whether an invalid key reaches SpikeArrest, whether two keys share a quota, what happens with an invalid KVM value, and how the backend can trust a forwarded subject after token removal. Discuss Shared Flow compatibility, versioning, rollout order, ownership and blast radius. Distinguish backend HTTP responses from transport and operational JWT/JWKS failures, and 401/403/429/500/502/503/504 semantics from the subset actually configured. Keep the examples explicitly static and do not present predictions as observed runtime behavior.
 
 ## Rehearsal and Speaker View
 
@@ -83,6 +86,10 @@ Start the deck and press `S`. Every slide has its own notes. The browser must al
 - [API proxy configuration](https://cloud.google.com/apigee/docs/api-platform/reference/api-proxy-configuration-reference)
 - [Shared Flows](https://cloud.google.com/apigee/docs/api-platform/fundamentals/shared-flows)
 - [Fault handling](https://cloud.google.com/apigee/docs/api-platform/fundamentals/fault-handling)
+- [VerifyJWT](https://cloud.google.com/apigee/docs/api-platform/reference/policies/verify-jwt-policy)
+- [JWT access-token profile for OAuth 2.0](https://www.rfc-editor.org/rfc/rfc9068.html)
+- [HTTP semantics](https://www.rfc-editor.org/rfc/rfc9110.html)
+- [429](https://www.rfc-editor.org/rfc/rfc6585.html)
 - [KeyValueMapOperations](https://cloud.google.com/apigee/docs/api-platform/reference/policies/key-value-map-operations-policy)
 - [Routes](https://cloud.google.com/apigee/docs/api-platform/fundamentals/understanding-routes)
 - [Load balancing and failover](https://cloud.google.com/apigee/docs/api-platform/deploy/load-balancing-across-backend-servers)

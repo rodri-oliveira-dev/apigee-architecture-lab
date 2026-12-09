@@ -1,6 +1,6 @@
 # Guia da apresentação — 28 minutos + perguntas
 
-A apresentação executável em [`presentation/`](../../presentation/README.md) tem 17 slides e atende desenvolvedores e arquitetos que já trabalham com Apigee. A exposição planejada soma 28 minutos; perguntas começam somente no último slide e ficam fora desse tempo.
+A apresentação executável em [`presentation/`](../../presentation/README.md) tem 18 slides e atende desenvolvedores e arquitetos que já trabalham com Apigee. A exposição planejada soma 28 minutos; perguntas começam somente no último slide e ficam fora desse tempo.
 
 ## Fonte de verdade
 
@@ -18,27 +18,28 @@ Sessão de aprofundamento, não treinamento inicial. Ao final, o participante de
 
 ## Progressão e tempo
 
-Abertura e revisão (slides 1–9): 7 min; intermediário (10–11): 7 min; avançado (12): 4 min 30 s; implantação e guardrails (13–14): 3 min 30 s; demonstração (15): 4 min; conclusão (16): 2 min. Perguntas abertas permanecem no final.
+Abertura e revisão (slides 1–9): 6 min 10 s; intermediário (10–11): 7 min; avançado (12–13): 6 min; implantação e guardrails (14–15): 3 min 10 s; demonstração (16): 4 min; conclusão (17): 1 min 40 s. Perguntas abertas permanecem no final.
 
 | # | Slide | Tempo |
 |---:|---|---:|
 | 1 | Google Cloud Apigee | 45 s |
 | 2 | O que vamos explorar | 25 s |
-| 3 | Sobre mim | 45 s |
-| 4 | APIs crescem. A complexidade também. | 35 s |
-| 5 | Control Plane e Runtime Plane | 50 s |
-| 6 | Uma fronteira entre consumidor e backend | 50 s |
-| 7 | Anatomia de um API Proxy no Apigee | 40 s |
-| 8 | Como os XMLs de um proxy Apigee se relacionam | 40 s |
-| 9 | Ciclo de execução dos Flows no Apigee | 1 min 30 s |
+| 3 | Sobre mim | 35 s |
+| 4 | APIs crescem. A complexidade também. | 30 s |
+| 5 | Control Plane e Runtime Plane | 40 s |
+| 6 | Uma fronteira entre consumidor e backend | 45 s |
+| 7 | Anatomia de um API Proxy no Apigee | 35 s |
+| 8 | Como os XMLs de um proxy Apigee se relacionam | 35 s |
+| 9 | Ciclo de execução dos Flows no Apigee | 1 min 20 s |
 | 10 | Autenticar, minimizar e contabilizar | 3 min 30 s |
 | 11 | KVM e múltiplos TargetEndpoints | 3 min 30 s |
-| 12 | Confiança, reuso e falhas explícitas | 4 min 30 s |
-| 13 | Terraform no ciclo de implantação | 2 min |
-| 14 | Guardrails arquiteturais | 1 min 30 s |
-| 15 | Demonstração: siga a evolução | 4 min |
-| 16 | Uma API bem gerenciada torna decisões explícitas. | 2 min |
-| 17 | Perguntas? | fora da exposição |
+| 12 | Identidade e fronteiras de confiança | 3 min |
+| 13 | Reuso e tratamento de falhas | 3 min |
+| 14 | Terraform no ciclo de implantação | 1 min 50 s |
+| 15 | Guardrails arquiteturais | 1 min 20 s |
+| 16 | Demonstração: siga a evolução | 4 min |
+| 17 | Uma API bem gerenciada torna decisões explícitas. | 1 min 40 s |
+| 18 | Perguntas? | fora da exposição |
 
 ## Arco narrativo
 
@@ -62,7 +63,7 @@ As notas são apoio para uma conversa, não texto para leitura integral. **Abert
 - `primary-fallback` é a rota padrão após validação, não failover por indisponibilidade nem balanceamento de carga.
 - O JWT é validado antes da remoção do header `Authorization`; o backend recebe somente o subject necessário ao exemplo.
 - O proxy avançado depende de JWKS privado e do Shared Flow implantado antes, no mesmo environment.
-- FaultRules pertencem ao endpoint da falha. O laboratório agrupa `JWT.failed` em 401, inclusive erros operacionais que requerem monitoramento separado em produção; proxy 500, conectividade 502 e backend com status preservado e corpo sanitizado.
+- FaultRules pertencem ao endpoint da falha: ProxyEndpoint avalia de baixo para cima; TargetEndpoint, de cima para baixo. DefaultFaultRule é fallback amplo; o laboratório não usa `AlwaysEnforce`. `JWT.failed` é agrupado em 401, inclusive falhas operacionais de JWKS; o 401 não configura `WWW-Authenticate`. Não há 403 de autorização de domínio, 503 de indisponibilidade nem 504 de timeout. O target usa 502 genérico para falhas não tratadas; backend HTTP 4xx/5xx preserva status e recebe corpo sanitizado.
 - Validação estática não substitui importação, deploy, Debug e testes de runtime no Apigee.
 - Terraform é apresentado apenas como ciclo: bundle versionado, recursos oficiais de importação/deployment, dependências por environment e cuidados com estado remoto.
 
@@ -70,23 +71,24 @@ As notas são apoio para uma conversa, não texto para leitura integral. **Abert
 
 Os tempos indicam uma **janela para explicação, demonstração e transição**, não uma meta de palavras. Nas notas, **Abertura** e **Explicação principal** formam a fala essencial. **Contexto arquitetural** é material de aprofundamento seletivo; **Demonstração** orienta a navegação e não precisa ser lida integralmente.
 
-- Slides 1–9: recapitulação de sete minutos, usando o material projetado sem abrir cada arquivo. Slide 2: agenda em 25 segundos; slide 3: apresentação pessoal em 45 segundos.
+- Slides 1–9: recapitulação em 6 min 10 s, usando o material projetado sem abrir cada arquivo. Slide 2: agenda em 25 segundos; slide 3: apresentação pessoal em 35 segundos.
 - Slide 4: deixe a pergunta sobre as garantias da chamada estabelecer o problema; não antecipe a solução.
 - Slide 5: compare configuração e implantação com processamento de requisições; não descreva topologia física específica.
 - Slide 6: percorra consumidor, IdP, gateway e backend; ressalte o limite contextual da autorização de domínio.
 - Slide 9: começar pela ordem entre endpoints; depois explicar ordem interna, falha e PostClientFlow após o envio.
 - Slide 10: percorrer Product → App → chave → VerifyAPIKey; distinguir credencial de usuário, rajadas de consumo e o efeito da ordem das policies. Tratar sincronização e rotação como aprofundamento seletivo.
 - Slide 11: seguir KVM → validação → AssignMessage → RouteRules; apontar TTL local de 300 s, divergência transitória e a diferença entre rota padrão e failover. O diagrama de consistência está na documentação para consulta, sem demonstração de runtime.
-- Slide 12: aprofundar a fronteira de confiança após remoção do bearer, autorização versus autenticação, compatibilidade de Shared Flows e categorias de falhas. Explicar que AssignMessage/Set sobrescreve o header de subject com o valor validado, mas não protege contra acesso direto ao backend; restrições de acesso e autenticação entre serviços estão fora do laboratório.
-- Slide 13: manter Terraform conceitual; não abrir um treinamento de HCL.
-- Slide 15: 30 s básico, 75 s intermediário, 90 s avançado e 45 s de demonstração offline e validação. O [guia HTTP](http-scenarios.md) separa status configurado de resultado observado. As perguntas de previsão são pausas curtas incluídas nos tempos; discussões abertas ficam para o final. Se o terminal atrasar, use o guia aberto.
-- Slide 16: recupere a pergunta da abertura, peça que cada participante identifique uma decisão aplicável a um proxy que mantém e retome os objetivos de aprendizagem.
+- Slide 12: percorra o diagrama de confiança e a tentativa de bypass. Diferencie JWT de OAuth 2.0, autenticação de autorização, minimização de contexto e controles recomendados dos implementados. JWKS e rotação são dependências externas.
+- Slide 13: discuta quando compartilhar agrega valor e quando acoplamento, versão e blast radius pesam. Explique FaultRules e DefaultFaultRule pela configuração real; use a matriz HTTP para distinguir 401, 403, 429, 500, 502, 503, 504 e resposta HTTP do backend.
+- Slide 14: mantenha Terraform conceitual; não abra um treinamento de HCL.
+- Slide 16: 30 s básico, 75 s intermediário, 90 s avançado e 45 s de demonstração offline e validação. O [guia HTTP](http-scenarios.md) separa status configurado de resultado observado. As perguntas de previsão são pausas curtas incluídas nos tempos; discussões abertas ficam para o final. Se o terminal atrasar, use o guia aberto.
+- Slide 17: recupere a pergunta da abertura, peça que cada participante identifique uma decisão aplicável a um proxy que mantém e retome os objetivos de aprendizagem.
 
 ## Ensaio e Speaker View
 
 Inicie a apresentação e pressione `S`. Cada slide possui notas próprias com mensagem, abertura, explicação, contexto, demonstração, arquivos e transição. O navegador deve permitir pop-ups para abrir o Speaker View. As notas ficam em elementos próprios do Reveal.js e não aparecem na tela projetada.
 
-Use o slide 15 para uma **demonstração offline**, sem afirmar que houve uma chamada real ao gateway. Antes da sessão, deixe abertos o [guia de cenários HTTP](http-scenarios.md), o ProxyEndpoint básico, o PreFlow intermediário e as FaultRules do avançado. No terminal, execute `python scripts/demo_http_scenarios.py` e depois `python scripts/validate_bundles.py`. O primeiro lê XMLs para apresentar resultados **condicionais**; não envia HTTP, não emula Apigee e não prova comportamento do runtime. Não execute `curl` para `.invalid` nem gere tráfego de carga.
+Use o slide 16 para uma **demonstração offline**, sem afirmar que houve uma chamada real ao gateway. Antes da sessão, deixe abertos o [guia de cenários HTTP](http-scenarios.md), o ProxyEndpoint básico, o PreFlow intermediário e as FaultRules do avançado. No terminal, execute `python scripts/demo_http_scenarios.py` e depois `python scripts/validate_bundles.py`. O primeiro lê XMLs para apresentar resultados **condicionais**; não envia HTTP, não emula Apigee e não prova comportamento do runtime. Não execute `curl` para `.invalid` nem gere tráfego de carga.
 
 ## Referências oficiais
 
@@ -98,6 +100,10 @@ Use o slide 15 para uma **demonstração offline**, sem afirmar que houve uma ch
 - [Configuração de API Proxy](https://cloud.google.com/apigee/docs/api-platform/reference/api-proxy-configuration-reference)
 - [Shared Flows](https://cloud.google.com/apigee/docs/api-platform/fundamentals/shared-flows)
 - [Tratamento de falhas](https://cloud.google.com/apigee/docs/api-platform/fundamentals/fault-handling)
+- [VerifyJWT](https://cloud.google.com/apigee/docs/api-platform/reference/policies/verify-jwt-policy)
+- [JWT como formato de access token OAuth 2.0 (RFC 9068)](https://www.rfc-editor.org/rfc/rfc9068.html)
+- [Semântica HTTP (RFC 9110)](https://www.rfc-editor.org/rfc/rfc9110.html)
+- [429 (RFC 6585)](https://www.rfc-editor.org/rfc/rfc6585.html)
 - [SpikeArrest](https://cloud.google.com/apigee/docs/api-platform/reference/policies/spike-arrest-policy)
 - [Quota](https://cloud.google.com/apigee/docs/api-platform/reference/policies/quota-policy)
 - [KeyValueMapOperations](https://cloud.google.com/apigee/docs/api-platform/reference/policies/key-value-map-operations-policy)

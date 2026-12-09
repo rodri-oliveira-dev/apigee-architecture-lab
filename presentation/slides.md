@@ -58,7 +58,7 @@ Notas:
 
 ---
 
-<!-- .slide: class="about-slide" data-timing="45" -->
+<!-- .slide: class="about-slide" data-timing="35" -->
 
 <div class="eyebrow">QUEM CONDUZ ESTA CONVERSA</div>
 
@@ -96,7 +96,7 @@ Notas:
 
 ---
 
-<!-- .slide: data-timing="35" -->
+<!-- .slide: data-timing="30" -->
 
 ## APIs crescem. A complexidade também.
 
@@ -124,7 +124,7 @@ Notas:
 
 ---
 
-<!-- .slide: data-timing="50" -->
+<!-- .slide: data-timing="40" -->
 
 ## Control Plane e Runtime Plane
 
@@ -159,7 +159,7 @@ Notas:
 
 ---
 
-<!-- .slide: data-timing="50" -->
+<!-- .slide: data-timing="45" -->
 
 ## Uma fronteira entre consumidor e backend
 
@@ -193,7 +193,7 @@ Notas:
 
 ---
 
-<!-- .slide: data-timing="40" -->
+<!-- .slide: data-timing="35" -->
 
 ## Anatomia de um API Proxy no Apigee
 
@@ -238,7 +238,7 @@ Notas:
 
 ---
 
-<!-- .slide: data-timing="40" -->
+<!-- .slide: data-timing="35" -->
 
 ## Como os XMLs de um proxy Apigee se relacionam
 
@@ -276,7 +276,7 @@ Notas:
 
 ---
 
-<!-- .slide: data-timing="90" -->
+<!-- .slide: data-timing="80" -->
 
 ## Ciclo de execução dos Flows no Apigee
 
@@ -394,42 +394,79 @@ Notas:
 
 ---
 
-<!-- .slide: data-timing="270" -->
+<!-- .slide: data-timing="180" -->
 
-## Confiança, reuso e falhas explícitas
+## Identidade e fronteiras de confiança
 
-<div class="split advanced-slide">
-<div class="diagram-frame">
-  {{mermaid:examples/03-advanced/README.md|1|advanced-flow|JWT e Shared Flow no módulo avançado}}
-</div>
-<div class="responsibility-stack">
-  <div><span>CONFIANÇA</span><strong>VerifyJWT</strong><small>validar claims e remover o bearer token</small></div>
-  <div><span>REUSO</span><strong>FlowCallout</strong><small>Shared Flow propaga o subject validado</small></div>
-</div>
+<div class="diagram-frame flow-diagram">
+  {{mermaid:examples/03-advanced/README.md|2|trust-boundary|Consumidor, Apigee, backend e tentativa de bypass}}
 </div>
 
-<p class="takeaway">JWT, proxy, transporte e backend <strong>não falham da mesma forma</strong>.</p>
+<div class="flow-notes">
+  <span><b>No bundle:</b> RS256 · iss/aud/sub/exp · remove bearer · propaga subject</span>
+  <span><b>Em produção:</b> proteger acesso, canal e contexto; autorizar no domínio</span>
+</div>
+
+<p class="takeaway">Identidade validada <strong>não autoriza</strong> uma operação, conta ou recurso.</p>
 
 <div class="source-line"><code>examples/03-advanced/</code> · {{github:examples/03-advanced/README.md|Ver implementação e limites}}</div>
 
 Notas:
-**Mensagem principal:** O caminho principal valida o JWT, remove o bearer token e reutiliza apenas o contexto necessário; falhas exigem tratamento específico.
+**Mensagem principal:** Verificar um JWT estabelece identidade técnica sob condições explícitas; a confiança no contexto e a autorização de domínio exigem decisões adicionais.
 
-**Abertura:** Se o gateway valida o token e envia somente o subject, o que impede uma chamada direta ao backend de forjar esse header? Esse é o problema de confiança que precisamos resolver além da policy.
+**Abertura:** Se o gateway valida o token e envia somente o subject, o que impede uma chamada direta ao backend de forjar esse header?
 
-**Explicação principal:** `VerifyJWT` valida RS256, issuer, audience e os claims exigidos usando o JWKS em `private.orders.jwks`. Depois da validação, retiramos `Authorization`. Por quê? Porque o backend deste exemplo não precisa receber o bearer token inteiro. O `FlowCallout` invoca `orders-security-shared`, e o Shared Flow propaga apenas o subject já validado. Isso reduz a informação encaminhada e deixa explícito quem é responsável por confiar no token.
+**Explicação principal:** `VerifyJWT` usa RS256 e o JWKS da variável `private.orders.jwks` para validar assinatura, issuer e audience. Exige `sub,iss,aud,exp` e verifica a expiração; um token sem essas garantias não deve avançar. Depois o PreFlow remove `Authorization` e o Shared Flow sobrescreve `x-authenticated-subject` com o `sub` validado. JWT é um formato de token; OAuth 2.0 define fluxos de autorização e não exige JWT como formato. Ver um JWT não prova qual fluxo OAuth ocorreu.
 
-**Contexto arquitetural:** Validar assinatura, issuer e audience não substitui autorização por operação ou recurso. O Shared Flow usa Set em AssignMessage para substituir qualquer valor recebido em `x-authenticated-subject` pelo subject validado no caminho normal após VerifyJWT. Isso não impede acesso direto ao backend: restrições de acesso e autenticação entre serviços adequadas ao threat model são necessárias para confiar na origem e integridade do contexto, mas não estão implementadas no laboratório. Shared Flow reduz duplicação, mas amplia o raio de impacto de uma mudança e exige gestão de compatibilidade e implantação prévia no mesmo environment. JWT.failed agrupa falhas do token e falhas operacionais de chave/configuração em 401 no exemplo; produção deve distingui-las e monitorá-las. Outras falhas locais usam 500; falhas de conexão sem resposta HTTP usam 502; respostas HTTP 4xx/5xx preservam status e recebem corpo sanitizado. Nenhum desses controles adicionais de produção é implantado pelo laboratório.
+**Contexto arquitetural:** O bundle não provisiona nem atualiza JWKS: disponibilidade, rotação, chave anterior durante transição e resposta a indisponibilidade precisam de operação própria. O header é confiável apenas no caminho que passou pela verificação; o backend fictício pode ser chamado diretamente em uma topologia não protegida. Restrições de rede, autenticação entre serviços e garantia de integridade/proveniência do contexto são recomendações dependentes do threat model, não controles implementados aqui. Mesmo com identidade íntegra, o serviço de domínio precisa autorizar a operação e o acesso à conta, contrato ou pedido; o gateway pode aplicar autorização técnica explicitamente configurada, mas este exemplo não a implementa.
 
-**Demonstração:** Mostre a cadeia verify-jwt, remove-authorization e call-shared-security. Pergunte como diferenciar um token inválido de uma indisponibilidade operacional de JWKS e uma falha de transporte de um 404 retornado pelo backend. Aponte a separação entre FaultRules do proxy e do target; não trate o 401 didático como contrato universal.
+**Demonstração:** Siga consumidor → Apigee → backend e a seta pontilhada de bypass. Mostre `verify-jwt.xml`, a remoção do bearer e a atribuição do subject. Separe visualmente o que o bundle faz das recomendações.
 
-**Arquivos demonstrados:** `examples/03-advanced/orders-advanced/apiproxy/proxies/default.xml`, `verify-jwt.xml`, `targets/default.xml` e `examples/03-advanced/orders-security-shared/sharedflowbundle/`.
+**Arquivos demonstrados:** `examples/03-advanced/orders-advanced/apiproxy/policies/verify-jwt.xml`, `remove-authorization.xml`, `examples/03-advanced/orders-security-shared/sharedflowbundle/policies/assign-security-context.xml` e `examples/03-advanced/README.md`.
+
+**Transição:** Com a fronteira de identidade clara, podemos examinar o custo do reuso e o que acontece quando cada etapa falha.
+
+---
+
+<!-- .slide: data-timing="180" -->
+
+## Reuso e tratamento de falhas
+
+<div class="split advanced-slide">
+<div class="fault-map">
+  <div><b>401</b><span>JWT.failed</span><small>inclui erro operacional de JWKS</small></div>
+  <div><b>500</b><span>proxy</span><small>falha local não tratada</small></div>
+  <div><b>502</b><span>target</span><small>fallback amplo do endpoint</small></div>
+  <div><b>HTTP</b><span>backend respondeu</span><small>status mantido; corpo sanitizado</small></div>
+</div>
+<div class="responsibility-stack">
+  <div><span>REUSO</span><strong>FlowCallout</strong><small>contrato, versão, deploy e blast radius</small></div>
+  <div><span>FALHAS</span><strong>FaultRules</strong><small>proxy: baixo → cima · target: cima → baixo</small></div>
+</div>
+</div>
+
+<p class="takeaway">401, 403, 429 e 5xx <strong>expressam causas diferentes</strong>.</p>
+
+<div class="source-line"><code>examples/03-advanced/</code> · {{github:docs/pt-br/http-scenarios.md|Ver contrato de erros}}</div>
+
+Notas:
+**Mensagem principal:** Shared Flow reduz duplicação quando o contrato é estável; FaultRules e respostas HTTP do backend têm caminhos e semânticas distintos.
+
+**Abertura:** Uma alteração de Shared Flow pode atingir quantos proxies? E um backend que responde 404 percorre o mesmo caminho de uma falha de conexão?
+
+**Explicação principal:** O Shared Flow daqui só propaga o subject. Reuso agrega valor em comportamento transversal estável, mas introduz acoplamento ao contrato de variáveis, compatibilidade, ordem de implantação e versão. Um owner precisa coordenar testes e rollback dos consumidores: uma mudança compartilhada amplia o blast radius. Na falha, o pipeline normal para e o endpoint de origem avalia sua FaultRule: no ProxyEndpoint, de baixo para cima; no TargetEndpoint, de cima para baixo. Executa a primeira condição externa verdadeira. A DefaultFaultRule trata falhas não capturadas; `AlwaysEnforce=true` também a executaria após outra regra, com a exceção documentada de RaiseFault. O bundle não usa AlwaysEnforce.
+
+**Contexto arquitetural:** `JWT.failed` envia todo erro de policy JWT a 401, inclusive possíveis problemas de JWKS. É uma simplificação didática que pode mascarar indisponibilidade operacional; 401 deveria desafiar o cliente com `WWW-Authenticate`, ausente no XML. 403 seria recusa de autorização com identidade válida; 429 indica limite de tráfego no intermediário; 500, falha local do proxy. O target usa uma DefaultFaultRule genérica de 502 para erros não tratados, não exclusivamente conexão. Em um contrato de produção, 503 pode representar indisponibilidade temporária, inclusive de dependência de chaves, e 504 um timeout upstream; este exemplo não os distingue. Como `success.codes` inclui 4xx/5xx, uma resposta HTTP do backend permanece no response flow, preserva status e tem corpo sanitizado. Escolher códigos exige classificação, observabilidade e teste em runtime.
+
+**Demonstração:** Compare `proxies/default.xml`, `targets/default.xml` e a matriz HTTP. O mapa resume os ramos didáticos do laboratório; a DefaultFaultRule pode abranger outras falhas do endpoint. O diagrama completo permanece no README avançado.
+
+**Arquivos demonstrados:** `examples/03-advanced/orders-advanced/apiproxy/proxies/default.xml`, `targets/default.xml`, `examples/03-advanced/orders-security-shared/sharedflowbundle/` e `docs/pt-br/http-scenarios.md`.
 
 **Transição:** O desenho pode estar correto no repositório e ainda falhar na entrega. Shared Flow, KVM, proxy e environment precisam chegar ao lugar certo, na ordem certa.
 
 ---
 
-<!-- .slide: data-timing="120" -->
+<!-- .slide: data-timing="110" -->
 
 ## Terraform no ciclo de implantação
 
@@ -462,7 +499,7 @@ Notas:
 
 ---
 
-<!-- .slide: data-timing="90" -->
+<!-- .slide: data-timing="80" -->
 
 ## Guardrails arquiteturais
 
@@ -535,7 +572,7 @@ Notas:
 
 ---
 
-<!-- .slide: class="closing-slide" data-timing="120" -->
+<!-- .slide: class="closing-slide" data-timing="100" -->
 
 <div class="eyebrow">PRINCIPAIS APRENDIZADOS</div>
 
