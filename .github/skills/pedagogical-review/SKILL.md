@@ -11,7 +11,7 @@ Use when changing slides, notes, examples, learning objectives, diagrams, or the
 
 - Assume developers and architects already use Apigee. Refresh fundamentals briefly; do not teach HTTP or cloud basics unless needed.
 - Keep the fictitious orders API as the narrative thread: basic model, intermediate behavior and trade-offs, advanced trust and failure boundaries, then deployment and governance. Explain independent bundles; never imply cumulative implementation.
-- Keep the 16-slide, 28-minute contract unless an explicitly approved change also updates all time and slide-count validations. Open Q&A is outside that duration.
+- Keep the current 18-slide, 28-minute contract unless an approved change also updates all time and slide-count validations. Open Q&A is outside that duration.
 - For each concept, connect a realistic problem, the actual configuration, its expected behavior, a trade-off, and a practical takeaway. Use short prediction questions inside the allotted time; leave extended debate for Q&A.
 - Separate essential oral content from optional depth in the notes; avoid overloading projected slides.
 

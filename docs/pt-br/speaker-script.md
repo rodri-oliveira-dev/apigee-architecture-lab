@@ -6,15 +6,15 @@ A exposição planejada dura 28 minutos. O slide de perguntas fica fora desse te
 
 ## 1. Google Cloud Apigee
 
-**Tempo estimado:** 45 s
+**Tempo estimado:** 40 s
 
 **Mensagem principal:** Esta sessão usa bundles XML reais para revisitar fundamentos e tornar decisões de arquitetura do Apigee concretas e discutíveis.
 
 **Fala sugerida:**
 
-Olá! Quero começar com uma pergunta simples: quando dizemos que uma API está bem gerenciada, onde essa intenção aparece de verdade? Como vocês já trabalham com Apigee, não vamos começar do zero. Vamos investigar decisões que parecem simples até uma falha acontecer. [pausa breve]
+Onde aparece a intenção de uma API bem gerenciada? Vamos seguir essa pergunta pelos bundles de uma API fictícia de pedidos. [pausa breve]
 
-Vamos acompanhar exemplos independentes de uma API fictícia de pedidos, do proxy mínimo aos controles de tráfego, JWT, reuso e tratamento de falhas. Ao final, quero que vocês consigam explicar a ordem dos flows, justificar a posição e o escopo dos controles e identificar riscos de confiança e implantação. Os exemplos aumentam em complexidade conceitual; não são versões cumulativas nem uma solução pronta para produção.
+Os exemplos são independentes: proxy mínimo, tráfego, roteamento, JWT e falhas. Ao final, vocês devem conseguir explicar a ordem dos flows, justificar controles e localizar riscos de confiança e implantação. Não é uma solução pronta para produção.
 
 A conversa parte de bundles XML versionados e aproxima duas perspectivas: onde cada policy executa e quais dependências, limites e custos operacionais essa escolha cria. Não há provisionamento GCP nem execução de chamadas no runtime Apigee.
 
@@ -40,15 +40,15 @@ Como vocês já usam Apigee, vamos revisar o modelo de execução rapidamente e 
 
 ## 3. Sobre mim
 
-**Tempo estimado:** 35 s
+**Tempo estimado:** 30 s
 
 **Mensagem principal:** Minha experiência com software corporativo e sistemas distribuídos orienta uma leitura prática, e não promocional, do Apigee.
 
 **Fala sugerida:**
 
-Eu sou Rodrigo de Oliveira. Trabalho com desenvolvimento e arquitetura de software há mais de 20 anos, principalmente em sistemas corporativos.
+Sou Rodrigo de Oliveira. Trabalho há mais de 20 anos com desenvolvimento e arquitetura de sistemas corporativos.
 
-Minha trajetória passa por .NET, backend, integrações e sistemas distribuídos. Hoje atuo no desenho de soluções, em revisões técnicas e na definição de padrões com times de engenharia. É desse lugar que proponho olhar para o Apigee: como uma fronteira entre sistemas e responsabilidades, não apenas como um produto com uma lista de recursos.
+Minha trajetória passa por .NET, backend, integrações e sistemas distribuídos. Hoje desenho soluções e padrões com times de engenharia. Esse olhar orienta a leitura do Apigee como fronteira entre responsabilidades.
 
 Fora do trabalho, gosto de filosofia, leitura, jogos retrô, um bom café e tempo com minha família e meus gatos. Agora podemos voltar a um problema que provavelmente é familiar para muita gente aqui.
 
@@ -58,15 +58,15 @@ Fora do trabalho, gosto de filosofia, leitura, jogos retrô, um bom café e temp
 
 ## 4. APIs crescem. A complexidade também.
 
-**Tempo estimado:** 30 s
+**Tempo estimado:** 25 s
 
 **Mensagem principal:** O crescimento das APIs transforma segurança, capacidade e evolução em responsabilidades arquiteturais compartilhadas.
 
 **Fala sugerida:**
 
-Pensem numa API de pedidos que nasceu para um consumidor e um backend. No início, o desenho cabe quase inteiro numa seta. Então chegam novos canais, parceiros, mais tráfego e exigências de segurança. Qual desses desafios já aparece nas revisões de vocês?
+Uma API de pedidos nasce com um consumidor e um backend. Então chegam novos canais, parceiros e tráfego. Qual desafio aparece primeiro nas revisões de vocês? [pausa breve]
 
-O contrato precisa continuar estável enquanto crescem os controles de acesso, consumo e consistência. A pergunta deixa de ser apenas “para onde essa chamada vai?” e passa a ser “quais garantias acompanham essa chamada?”. O objetivo é revisar as escolhas feitas nessa fronteira, sem transferir para ela a regra de negócio.
+O contrato precisa continuar estável enquanto crescem os controles de acesso e consumo. Vamos revisar quais garantias acompanham cada chamada e quais escolhas pertencem ao gateway.
 
 Uma fronteira administrada pode concentrar preocupações transversais sem transformar o gateway no dono da regra de negócio. Esse limite é importante. Centralizar tudo seria tão problemático quanto duplicar tudo. A arquitetura precisa decidir o que pertence ao runtime e o que pertence ao ciclo de vida mais amplo da API.
 
@@ -76,15 +76,15 @@ Uma fronteira administrada pode concentrar preocupações transversais sem trans
 
 ## 5. Control Plane e Runtime Plane
 
-**Tempo estimado:** 40 s
+**Tempo estimado:** 35 s
 
 **Mensagem principal:** Control Plane configura e governa; Runtime Plane processa tráfego. API Management engloba ambos e o ciclo de vida das APIs.
 
 **Fala sugerida:**
 
-Gateway e API Management aparecem muitas vezes como sinônimos. A separação entre Control Plane e Runtime Plane ajuda a localizar cada responsabilidade.
+Separemos configuração e processamento para localizar responsabilidades.
 
-No Control Plane, criamos configuração, importamos revisões e solicitamos a implantação em ambientes. No Runtime Plane, a revisão implantada processa requisições: executa flows e policies e encaminha mensagens. API Management abrange ainda produtos, publicação, analytics e governança da evolução. Os XMLs deste laboratório descrevem principalmente o comportamento desejado no runtime.
+No Control Plane, configuramos e implantamos revisões. No Runtime Plane, a revisão implantada executa flows e encaminha mensagens. API Management abrange também produtos, publicação e governança. Os XMLs descrevem o comportamento desejado no runtime.
 
 Esta é uma divisão de responsabilidades, não um desenho de máquinas ou redes. A distribuição física varia entre Apigee gerenciado e hybrid; não inferimos topologia a partir deste slide. Publicar uma configuração também não comprova que todos os processadores já a receberam: a implantação é eventualmente consistente e requer verificação de prontidão. A ferramenta oferece mecanismos; a organização define responsabilidades, observabilidade e processos de mudança.
 
@@ -94,15 +94,15 @@ Esta é uma divisão de responsabilidades, não um desenho de máquinas ou redes
 
 ## 6. Uma fronteira entre consumidor e backend
 
-**Tempo estimado:** 45 s
+**Tempo estimado:** 35 s
 
 **Mensagem principal:** Consumidor, gateway, provedor de identidade e backend possuem responsabilidades distintas; o limite exato depende do contexto.
 
 **Fala sugerida:**
 
-Vamos seguir uma chamada de pedidos da esquerda para a direita. O desenho é simples, mas cada bloco responde a uma pergunta diferente.
+Sigamos uma chamada de pedidos. Cada bloco responde por uma parte da confiança.
 
-O consumidor chama o contrato e apresenta credenciais. O provedor de identidade emite o token quando esse modelo se aplica; o gateway valida o que a política da API exige, executa controles transversais e roteia. O backend detém estado, regras de pedidos e autorização de domínio por operação ou recurso. No proxy, o ProxyEndpoint expõe a interface, a RouteRule escolhe o TargetEndpoint e os Steps executam policies. Essa separação orienta a revisão; não é uma regra universal para toda integração.
+O consumidor apresenta a chamada e a credencial; o IdP emite identidade quando aplicável. O gateway valida, aplica controles transversais e roteia. O backend mantém estado, regras de pedidos e autorização de domínio. O ProxyEndpoint expõe a interface; RouteRule escolhe o TargetEndpoint. Essa divisão é contextual.
 
 O gateway pode aplicar autorização técnica de escopo ou produto, mas não deve absorver indiscriminadamente persistência, regra de negócio ou autorização de domínio. Há exceções justificáveis, como composição ou transformação na borda; custo, acoplamento e ownership precisam ser explícitos. Separar contrato público e conexão de destino reduz impacto de mudanças, mas não elimina dependências de ambiente, target e credenciais.
 
@@ -114,15 +114,15 @@ Percorra o Mermaid da esquerda para a direita. Ao chegar ao target, mencione que
 
 ## 7. Anatomia de um API Proxy no Apigee
 
-**Tempo estimado:** 35 s
+**Tempo estimado:** 25 s
 
 **Mensagem principal:** Esta árvore é um exemplo de bundle XML tradicional do Apigee, não uma estrutura universal de API Gateways.
 
 **Fala sugerida:**
 
-No repositório, aquela arquitetura aparece como uma árvore pequena e deliberadamente explícita. Vamos localizar cada responsabilidade antes de acrescentar comportamento.
+O bundle XML torna visíveis essas responsabilidades.
 
-Revisão rápida: o descritor identifica o proxy, `proxies/` guarda a interface e o roteamento, e `targets/` guarda o destino. `policies/` e `resources/` aparecem quando necessários. As listas do descritor são metadados opcionais. Esta é a árvore de um bundle XML tradicional do Apigee.
+O descritor identifica o proxy. `proxies/` guarda interface e rotas; `targets/`, destinos. `policies/` e `resources/` aparecem quando necessários. Esta é a estrutura tradicional do bundle Apigee, não uma regra universal.
 
 Há dois cuidados aqui. Primeiro, `manifests/` não faz parte da estrutura padrão de bundle documentada pelo Apigee, então não criamos uma pasta artificial. Segundo, esta é a estrutura tradicional de um bundle XML do Apigee, não um modelo universal para gateways. O laboratório privilegia XMLs versionados, embora a plataforma também permita autoria pela interface e por APIs.
 
@@ -134,15 +134,15 @@ Aponte a árvore no slide; não abra arquivos nesta etapa.
 
 ## 8. Como os XMLs de um proxy Apigee se relacionam
 
-**Tempo estimado:** 35 s
+**Tempo estimado:** 25 s
 
 **Mensagem principal:** A configuração é declarativa, mas possui dependências referenciais que o repositório consegue validar estaticamente.
 
 **Fala sugerida:**
 
-Neste trecho curto convivem duas decisões: como o consumidor chama a API e para onde o proxy encaminha a mensagem. Vale não confundir as duas.
+Aqui convivem o caminho público e o destino interno.
 
-O `BasePath` participa do contrato público. Já a RouteRule aponta para o TargetEndpoint chamado `default`, e esse nome precisa corresponder ao atributo `name` no XML do target. Parece apenas uma referência, mas ela cria uma separação útil: o consumidor conhece o caminho público; a conexão com o backend fica encapsulada no target.
+`BasePath` participa do contrato público. RouteRule referencia o TargetEndpoint por nome; o validador confere essa ligação. O consumidor conhece o caminho, enquanto a conexão com o backend fica no target.
 
 Referências por nome ajudam no desacoplamento, mas também abrem espaço para erros silenciosos de digitação. Como fazemos esse erro aparecer cedo? Neste repositório, um script verifica RouteRules, Steps e FlowCallouts. É uma validação útil, mas deliberadamente menor que a validação completa da plataforma.
 
@@ -154,15 +154,15 @@ Explique que o build extrai o trecho diretamente do XML. No código projetado, m
 
 ## 9. Ciclo de execução dos Flows no Apigee
 
-**Tempo estimado:** 1 min 20 s
+**Tempo estimado:** 1 min
 
 **Mensagem principal:** A ordem entre endpoints se inverte na resposta; a ordem interna se mantém, falhas desviam para FaultRules e o PostClientFlow ocorre após o envio.
 
 **Fala sugerida:**
 
-Na volta do backend, a ordem PreFlow, Conditional Flow e PostFlow também se inverte? Pensem por alguns segundos. Depois vamos ler o diagrama em duas camadas: entre os endpoints e dentro de cada endpoint.
+Na resposta, a ordem interna dos flows também se inverte? [pausa breve] Leiam o diagrama em duas camadas.
 
-No request, ProxyEndpoint precede TargetEndpoint; na response, TargetEndpoint precede ProxyEndpoint. Dentro de cada segmento, a sequência é PreFlow, primeiro Conditional Flow compatível e PostFlow; os Steps seguem a ordem declarada. Uma condição falsa pula aquele flow. Após enviar a resposta ao consumidor, o PostClientFlow opcional do ProxyEndpoint pode executar MessageLogging.
+No request, ProxyEndpoint precede TargetEndpoint; na response, ocorre o inverso. Dentro de cada segmento permanece PreFlow, primeiro Conditional Flow compatível e PostFlow. Os Steps seguem sua ordem declarada. Uma falha sai do caminho normal; PostClientFlow opcional roda após o envio.
 
 Uma falha com `continueOnError="false"` abandona o pipeline normal; as FaultRules são avaliadas no endpoint onde ela ocorreu. O PostClientFlow também executa após uma resposta de erro e aceita somente MessageLogging. Ele serve a registro posterior ao envio, inclusive métricas de tempo concluído, e não modifica a resposta já entregue. Nenhum bundle do laboratório o configura. Respostas HTTP do backend e falhas de transporte podem seguir caminhos distintos conforme a configuração do target.
 
@@ -174,7 +174,7 @@ Resposta: não. Siga as duas setas do diagrama, a saída lateral de falha e a et
 
 ## 10. Autenticar, minimizar e contabilizar
 
-**Tempo estimado:** 3 min 30 s
+**Tempo estimado:** 3 min
 
 **Mensagem principal:** API Product e Developer App dão contexto à consumer key; SpikeArrest protege contra rajadas e Quota contabiliza consumo segundo a configuração efetiva.
 
@@ -194,7 +194,7 @@ A chave inválida não alcança o SpikeArrest. Mostre o PreFlow e o Identifier d
 
 ## 11. KVM e múltiplos TargetEndpoints
 
-**Tempo estimado:** 3 min 30 s
+**Tempo estimado:** 3 min
 
 **Mensagem principal:** A KVM externaliza a seleção do target, mas o cache local pode produzir leituras temporariamente divergentes; rota padrão não é failover por indisponibilidade.
 
@@ -272,25 +272,25 @@ Use o diagrama para destacar revisão, dependências, readiness e testes; não a
 
 **Transição:** Depois de percorrer runtime e entrega, podemos condensar o raciocínio em perguntas úteis para uma revisão arquitetural.
 
-## 15. Guardrails arquiteturais
+## 15. Observar, responder e governar
 
-**Tempo estimado:** 1 min 20 s
+**Tempo estimado:** 3 min 10 s
 
-**Mensagem principal:** Guardrails tornam as decisões revisáveis, mas não removem a necessidade de contexto, testes e operação.
+**Mensagem principal:** Observabilidade e governança conectam a revisão do proxy à operação; nenhuma métrica é coletada neste laboratório.
 
 **Fala sugerida:**
 
-Transformem os quatro critérios em perguntas de revisão de PR: onde a falha interrompe o fluxo, quem possui o contrato, quem depende do reuso e qual evidência o teste fornece?
+Depois do deploy, como saber se uma falha vem da policy, da conexão com o target ou de uma resposta HTTP do backend? Que sinal acionaria o responsável pela API?
 
-Primeiro: uma policy de segurança interrompe o caminho normal quando falha? Segundo: o contrato público está separado da conexão com o target? Terceiro: o reuso em Shared Flow compensa a nova dependência de implantação? E quarto: os testes deixam claro o que realmente verificam? Essas perguntas tornam as decisões discutíveis e revisáveis.
+Em um ambiente Apigee real, acompanhe volume, latência e códigos de falha por proxy e operação. Separe falhas geradas no proxy, erros de conexão com o target e respostas HTTP do backend, pois exigem ações diferentes. Defina limiares, responsável e runbook antes de promover uma revisão; acompanhe a implantação e compare com a linha de base. Aqui não existe runtime, dashboard, alerta nem SLO medido. Nossos testes comprovam apenas propriedades estáticas e a renderização da apresentação.
 
-Guardrails são limites para a conversa, não respostas universais. Eles não substituem threat modeling, planejamento de capacidade, observabilidade nem estratégia de recuperação. O contexto ainda decide o desenho final.
+API Monitoring oferece sinais de tráfego, latência e falhas; a latência observada pelo Apigee não cobre todos os saltos anteriores ao runtime. Um 401 de `JWT.failed` neste exemplo também pode encobrir falha de JWKS, então somente o status HTTP não localiza a causa. Correlacione códigos de falha, revisão implantada e identificador de requisição com telemetria do backend, aplicando minimização de dados e controle de acesso. Guardrails de PR continuam necessários: segurança falha fechada, contratos separados, Shared Flow com owner e testes proporcionais ao risco. Alertas, SLOs, retenção e procedimento de rollback são decisões da organização; não estão implementados aqui.
 
-Relacione cada critério a uma decisão já vista. Use `docs/pt-br/architectural-decisions.md` para aprofundar escolhas e `docs/pt-br/validation.md` para mostrar os limites da validação local.
+Aponte três linhas do guia de cenários HTTP e peça a origem provável de cada falha. Consulte `docs/pt-br/architecture.md` para critérios operacionais e `docs/pt-br/validation.md` para limites da evidência local.
 
-**Arquivos demonstrados:** `docs/pt-br/architectural-decisions.md` e `docs/pt-br/validation.md`.
+**Arquivos demonstrados:** `docs/pt-br/architecture.md` e `docs/pt-br/validation.md`.
 
-**Transição:** Esses critérios ficam mais concretos quando observamos a evolução completa, do proxy mínimo ao tratamento explícito de falhas.
+**Transição:** Vamos aplicar esses critérios aos três bundles e distinguir previsão de evidência observada.
 
 ## 16. Demonstração: siga a evolução
 
@@ -314,7 +314,7 @@ Deixe abertos docs/pt-br/http-scenarios.md e os ProxyEndpoints. Use 30 segundos 
 
 ## 17. Uma API bem gerenciada torna decisões explícitas.
 
-**Tempo estimado:** 1 min 40 s
+**Tempo estimado:** 2 min
 
 **Mensagem principal:** Apigee torna a fronteira programável; qualidade vem da intenção explícita, das dependências visíveis e da validação proporcional ao risco.
 

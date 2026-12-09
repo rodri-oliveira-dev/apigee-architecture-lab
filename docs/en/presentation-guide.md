@@ -14,11 +14,11 @@ Do not edit the generated script manually. Presentation build and validation fai
 
 ## Learning objectives and approach
 
-This is a technical deep dive, not a beginner course. Participants should be able to explain flow order, justify the placement and scope of traffic policies, and identify trust, reuse, and fault-handling risks. Use short prediction questions followed by XML analysis and trade-off discussion. The orders domain ties together independent, non-cumulative bundles.
+This is a technical deep dive, not a beginner course. Participants should be able to explain flow order, justify the placement and scope of traffic policies, identify trust, reuse and fault-handling risks, and propose operational signals that distinguish fault sources. Use short prediction questions followed by XML analysis and trade-off discussion. The orders domain ties together independent, non-cumulative bundles.
 
 ## Sequence
 
-Opening and fundamentals (slides 1–9): 6 min 10 s; intermediate (10–11): 7 min; advanced (12–13): 6 min; deployment and guardrails (14–15): 3 min 10 s; demonstration (16): 4 min; conclusion (17): 1 min 40 s. Open Q&A remains outside the talk.
+Opening, agenda and fundamentals (slides 1–9): 5 min; policies, traffic and routing (10–11): 6 min; security, reuse and faults (12–13): 6 min; deployment, observability and guardrails (14–15): 5 min; demonstration (16): 4 min; conclusion (17): 2 min. Open Q&A remains outside the talk. Each slot includes essential speech, transitions and brief pauses; architectural context in the notes is optional.
 
 1. Google Cloud Apigee
 2. What we will explore
@@ -34,12 +34,12 @@ Opening and fundamentals (slides 1–9): 6 min 10 s; intermediate (10–11): 7 m
 12. Identity and trust boundaries
 13. Reuse and fault handling
 14. Terraform deployment lifecycle
-15. Architecture guardrails
+15. Observe, respond and govern
 16. Repository demonstration
 17. A well-managed API makes decisions explicit
 18. Questions
 
-The opening timings are 45 s for the cover, 25 s for the agenda, 35 s for the speaker, 30 s for the problem, 40 s for planes, 45 s for responsibilities, 35 s each for bundle anatomy and XML relationships, and 80 s for execution. These total 6 min 10 s. The advanced pair receives 3 min each; the full talk remains 28 minutes.
+The opening timings are 40 s for the cover, 25 s for the agenda, 30 s for the speaker, 25 s for the problem, 35 s each for planes and responsibilities, 25 s each for bundle anatomy and XML relationships, and 60 s for execution. These total 5 minutes. The intermediate and advanced pairs receive 3 minutes per slide; deployment and operations receive 5 minutes together. The full talk remains 28 minutes.
 
 ## Narrative arc
 
@@ -67,6 +67,7 @@ The notes support a conversation rather than a verbatim reading. **Opening** and
 - The teaching contract maps every `JWT.failed` to 401 (without `WWW-Authenticate`) and every unhandled target fault to 502. It does not implement domain 403, temporary-unavailability 503 or timeout 504. Intermediate traffic policies can emit 429; backend HTTP 4xx/5xx keep their status and have their payload sanitized.
 - Static validation cannot replace Apigee import, deployment, Debug, or runtime testing.
 - Terraform remains conceptual: versioned bundle, official import/deployment resources, dependencies, environment promotion, and protected remote state.
+- API Monitoring can provide traffic, latency, and fault signals, but this laboratory collects no telemetry. An operational design should distinguish proxy faults, target connection faults, and backend HTTP responses, and define alert thresholds, ownership, and runbooks.
 
 ## Discussion prompts
 
@@ -94,3 +95,4 @@ Start the deck and press `S`. Every slide has its own notes. The browser must al
 - [Routes](https://cloud.google.com/apigee/docs/api-platform/fundamentals/understanding-routes)
 - [Load balancing and failover](https://cloud.google.com/apigee/docs/api-platform/deploy/load-balancing-across-backend-servers)
 - [Terraform `google_apigee_api`](https://registry.terraform.io/providers/hashicorp/google/latest/docs/resources/apigee_api)
+- [Apigee API Monitoring](https://cloud.google.com/apigee/docs/api-monitoring)

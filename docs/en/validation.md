@@ -11,7 +11,7 @@ python -m unittest discover -s tests -v
 
 The script discovers every `apiproxy/` and `sharedflowbundle/`, parses XML with the Python standard library, and reports a code, path, and clear message for malformed XML; missing descriptors/endpoints; missing, duplicate, or file-mismatched policy names; unresolved Step policies; unresolved RouteRule targets; duplicate TargetEndpoint names; unconditional routes placed before later rules; unresolved FlowCallout bundles; and missing required documentation.
 
-`.github/workflows/validate.yml` runs the same validation and unit tests on pushes to `main` and pull requests targeting `main`. It has only `contents: read` permission and uses no secrets.
+`.github/workflows/validate.yml` runs the same validation and unit tests on pushes to `main` or `feature/**` and pull requests targeting `main`. It has only `contents: read` permission and uses no secrets. The visual job also inspects the slides in Chromium.
 
 The presentation has an additional reproducible validation path:
 

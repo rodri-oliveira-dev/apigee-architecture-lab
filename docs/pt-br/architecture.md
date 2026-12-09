@@ -137,6 +137,12 @@ A [documentação oficial de FaultRules](https://cloud.google.com/apigee/docs/ap
 
 O [módulo avançado](../../examples/03-advanced/README.md) traz o diagrama de bypass, o contrato de erros e os limites de confiança. JWT é formato de token; OAuth 2.0 define fluxos de autorização, sem formato JWT obrigatório. Verificar assinatura, issuer, audience, claims obrigatórios e expiração autentica a identidade técnica sob esse contrato, mas não autoriza operação, conta, contrato ou pedido. O laboratório remove o bearer e sobrescreve o header de subject; não implementa controle de rede, autenticação entre serviços, proteção externa de integridade do contexto, autorização de domínio ou ciclo de vida do JWKS.
 
+## Observabilidade e resposta operacional
+
+Em um ambiente implantado, acompanhe tráfego, latência e falhas por proxy e operação. Classifique a origem antes de agir: falha de policy no ProxyEndpoint, falha de conexão ou processamento no TargetEndpoint e resposta HTTP do backend percorrem caminhos diferentes neste laboratório. Um status 401 isolado não comprova erro do consumidor, pois a regra `JWT.failed` também pode reunir falhas operacionais de JWKS. A latência do API Monitoring é medida no runtime Apigee e não inclui todos os saltos de rede anteriores a ele.
+
+**Recomendação para produção, não implementação do laboratório:** registrar revisão implantada e identificador de correlação, definir indicadores e limiares com base no contrato e numa linha de base, designar owner e runbook para cada classe de falha, proteger dados sensíveis nos registros e testar alertas e rollback em ambiente não produtivo. Não há dashboard, SLO, alerta ou telemetria coletada neste repositório. [API Monitoring](https://cloud.google.com/apigee/docs/api-monitoring) oferece sinais e diagnósticos; [observabilidade do Apigee](https://cloud.google.com/apigee/docs/api-platform/get-started/understand-apigee-observability) explica as fronteiras de medição.
+
 ## Fronteira do laboratório
 
 Os bundles seguem a estrutura documentada e são verificados por relações que o repositório consegue provar. A plataforma ainda deve validar schemas, disponibilidade de policies/licenças, variáveis em runtime, recursos de organização/environment, conectividade e comportamento distribuído.

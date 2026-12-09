@@ -14,31 +14,31 @@ Não edite o roteiro gerado manualmente. `npm run build --prefix presentation` e
 
 ## Objetivos e abordagem
 
-Sessão de aprofundamento, não treinamento inicial. Ao final, o participante deve conseguir explicar a ordem dos flows, justificar a posição e o escopo de policies de tráfego e identificar riscos de confiança, reuso e falhas. Use a experiência prévia da audiência: previsão curta, análise do XML e discussão de trade-offs. Os bundles compartilham o domínio de pedidos, mas são independentes e não cumulativos.
+Sessão de aprofundamento, não treinamento inicial. Ao final, o participante deve conseguir explicar a ordem dos flows, justificar a posição e o escopo de policies de tráfego, identificar riscos de confiança, reuso e falhas e propor sinais operacionais para distinguir suas causas. Use a experiência prévia da audiência: previsão curta, análise do XML e discussão de trade-offs. Os bundles compartilham o domínio de pedidos, mas são independentes e não cumulativos.
 
 ## Progressão e tempo
 
-Abertura e revisão (slides 1–9): 6 min 10 s; intermediário (10–11): 7 min; avançado (12–13): 6 min; implantação e guardrails (14–15): 3 min 10 s; demonstração (16): 4 min; conclusão (17): 1 min 40 s. Perguntas abertas permanecem no final.
+Abertura, agenda e fundamentos (slides 1–9): 5 min; policies, tráfego e roteamento (10–11): 6 min; segurança, reuso e falhas (12–13): 6 min; implantação, observabilidade e guardrails (14–15): 5 min; demonstração (16): 4 min; conclusão (17): 2 min. Perguntas abertas permanecem no final. Cada janela inclui fala essencial, transição e pausas breves; as notas de contexto são opcionais.
 
 | # | Slide | Tempo |
 |---:|---|---:|
-| 1 | Google Cloud Apigee | 45 s |
+| 1 | Google Cloud Apigee | 40 s |
 | 2 | O que vamos explorar | 25 s |
-| 3 | Sobre mim | 35 s |
-| 4 | APIs crescem. A complexidade também. | 30 s |
-| 5 | Control Plane e Runtime Plane | 40 s |
-| 6 | Uma fronteira entre consumidor e backend | 45 s |
-| 7 | Anatomia de um API Proxy no Apigee | 35 s |
-| 8 | Como os XMLs de um proxy Apigee se relacionam | 35 s |
-| 9 | Ciclo de execução dos Flows no Apigee | 1 min 20 s |
-| 10 | Autenticar, minimizar e contabilizar | 3 min 30 s |
-| 11 | KVM e múltiplos TargetEndpoints | 3 min 30 s |
+| 3 | Sobre mim | 30 s |
+| 4 | APIs crescem. A complexidade também. | 25 s |
+| 5 | Control Plane e Runtime Plane | 35 s |
+| 6 | Uma fronteira entre consumidor e backend | 35 s |
+| 7 | Anatomia de um API Proxy no Apigee | 25 s |
+| 8 | Como os XMLs de um proxy Apigee se relacionam | 25 s |
+| 9 | Ciclo de execução dos Flows no Apigee | 1 min |
+| 10 | Autenticar, minimizar e contabilizar | 3 min |
+| 11 | KVM e múltiplos TargetEndpoints | 3 min |
 | 12 | Identidade e fronteiras de confiança | 3 min |
 | 13 | Reuso e tratamento de falhas | 3 min |
 | 14 | Terraform no ciclo de implantação | 1 min 50 s |
-| 15 | Guardrails arquiteturais | 1 min 20 s |
+| 15 | Observar, responder e governar | 3 min 10 s |
 | 16 | Demonstração: siga a evolução | 4 min |
-| 17 | Uma API bem gerenciada torna decisões explícitas. | 1 min 40 s |
+| 17 | Uma API bem gerenciada torna decisões explícitas. | 2 min |
 | 18 | Perguntas? | fora da exposição |
 
 ## Arco narrativo
@@ -66,12 +66,13 @@ As notas são apoio para uma conversa, não texto para leitura integral. **Abert
 - FaultRules pertencem ao endpoint da falha: ProxyEndpoint avalia de baixo para cima; TargetEndpoint, de cima para baixo. DefaultFaultRule é fallback amplo; o laboratório não usa `AlwaysEnforce`. `JWT.failed` é agrupado em 401, inclusive falhas operacionais de JWKS; o 401 não configura `WWW-Authenticate`. Não há 403 de autorização de domínio, 503 de indisponibilidade nem 504 de timeout. O target usa 502 genérico para falhas não tratadas; backend HTTP 4xx/5xx preserva status e recebe corpo sanitizado.
 - Validação estática não substitui importação, deploy, Debug e testes de runtime no Apigee.
 - Terraform é apresentado apenas como ciclo: bundle versionado, recursos oficiais de importação/deployment, dependências por environment e cuidados com estado remoto.
+- API Monitoring pode fornecer sinais de tráfego, latência e falhas, mas o laboratório não coleta telemetria. Um desenho operacional deve distinguir falhas do proxy, conexão ao target e respostas HTTP do backend, com limiares, responsáveis e runbooks.
 
 ## Ritmo sugerido
 
 Os tempos indicam uma **janela para explicação, demonstração e transição**, não uma meta de palavras. Nas notas, **Abertura** e **Explicação principal** formam a fala essencial. **Contexto arquitetural** é material de aprofundamento seletivo; **Demonstração** orienta a navegação e não precisa ser lida integralmente.
 
-- Slides 1–9: recapitulação em 6 min 10 s, usando o material projetado sem abrir cada arquivo. Slide 2: agenda em 25 segundos; slide 3: apresentação pessoal em 35 segundos.
+- Slides 1–9: recapitulação em 5 minutos, usando o material projetado sem abrir cada arquivo. Slide 2: agenda em 25 segundos; slide 3: apresentação pessoal em 30 segundos. No slide 9, explique somente a ordem essencial; deixe exceções para as notas.
 - Slide 4: deixe a pergunta sobre as garantias da chamada estabelecer o problema; não antecipe a solução.
 - Slide 5: compare configuração e implantação com processamento de requisições; não descreva topologia física específica.
 - Slide 6: percorra consumidor, IdP, gateway e backend; ressalte o limite contextual da autorização de domínio.
@@ -81,6 +82,7 @@ Os tempos indicam uma **janela para explicação, demonstração e transição**
 - Slide 12: percorra o diagrama de confiança e a tentativa de bypass. Diferencie JWT de OAuth 2.0, autenticação de autorização, minimização de contexto e controles recomendados dos implementados. JWKS e rotação são dependências externas.
 - Slide 13: discuta quando compartilhar agrega valor e quando acoplamento, versão e blast radius pesam. Explique FaultRules e DefaultFaultRule pela configuração real; use a matriz HTTP para distinguir 401, 403, 429, 500, 502, 503, 504 e resposta HTTP do backend.
 - Slide 14: mantenha Terraform conceitual; não abra um treinamento de HCL.
+- Slide 15: reserve tempo para diferenciar falha de policy, falha de target e resposta HTTP do backend. Proponha sinais, owner e runbook como recomendações; o laboratório não possui métricas ou alertas configurados.
 - Slide 16: 30 s básico, 75 s intermediário, 90 s avançado e 45 s de demonstração offline e validação. O [guia HTTP](http-scenarios.md) separa status configurado de resultado observado. As perguntas de previsão são pausas curtas incluídas nos tempos; discussões abertas ficam para o final. Se o terminal atrasar, use o guia aberto.
 - Slide 17: recupere a pergunta da abertura, peça que cada participante identifique uma decisão aplicável a um proxy que mantém e retome os objetivos de aprendizagem.
 
@@ -110,3 +112,4 @@ Use o slide 16 para uma **demonstração offline**, sem afirmar que houve uma ch
 - [Rotas](https://cloud.google.com/apigee/docs/api-platform/fundamentals/understanding-routes)
 - [Balanceamento e failover](https://cloud.google.com/apigee/docs/api-platform/deploy/load-balancing-across-backend-servers)
 - [Terraform `google_apigee_api`](https://registry.terraform.io/providers/hashicorp/google/latest/docs/resources/apigee_api)
+- [Apigee API Monitoring](https://cloud.google.com/apigee/docs/api-monitoring)

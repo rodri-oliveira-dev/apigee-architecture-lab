@@ -187,7 +187,7 @@ try {
 } finally {
   await browser.close();
   writeFileSync(join(outputRoot, "report.json"), JSON.stringify({
-    url, expectedSlides: 17, viewports, failures, results
+    url, expectedSlides: 18, viewports, failures, results
   }, null, 2) + "\n");
 }
 

@@ -60,8 +60,13 @@ body,
   outline-offset: 4px;
 }
 .reveal code { font-family: "Cascadia Code", "SFMono-Regular", Consolas, monospace; }
-.reveal pre { width: 100%; margin: 0; box-shadow: none; font-size: 0.5em; }
+.reveal pre { width: 100%; margin: 0; box-shadow: none; font-size: 0.54em; }
 .reveal pre code { max-height: 375px; padding: 0.9em 1.05em; border: 1px solid var(--line); border-radius: 12px; }
+.reveal pre code.hljs { background: #101b25; color: #eaf3fa; }
+.reveal .hljs-tag, .reveal .hljs-name { color: #ff80ac; }
+.reveal .hljs-attribute { color: #d9b3fa; }
+.reveal .hljs-string { color: #cbef84; }
+.reveal .hljs-comment, .reveal .hljs-meta { color: #b8c9d5; }
 
 .reveal .controls { color: var(--cyan); }
 .reveal .progress { background: rgba(156, 176, 192, 0.16); color: var(--cyan); height: 4px; }
@@ -260,7 +265,8 @@ body,
 .relation-model i { color: var(--muted); font-style: normal; }
 
 .policy-slide { align-items: start; }
-.policy-slide pre { font-size: 0.46em; }
+.policy-slide pre { font-size: 0.52em; }
+.routing-slide pre { font-size: 0.47em; }
 .policy-slide + .pipeline { margin-top: 0.5em; }
 .pipeline { align-items: center; display: flex; gap: 0.6em; justify-content: center; margin-top: 0.8em; }
 .pipeline span, .pipeline b { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; font-size: 0.46em; padding: 0.5em 0.65em; }

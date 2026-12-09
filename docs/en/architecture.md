@@ -123,6 +123,12 @@ The [advanced bundle guide](../../examples/03-advanced/README.md) contains a byp
 
 FaultRules run in the error path at the endpoint where the fault occurs. The [official Apigee fault-handling guide](https://cloud.google.com/apigee/docs/api-platform/fundamentals/fault-handling) specifies bottom-to-top evaluation in ProxyEndpoint and top-to-bottom in TargetEndpoint. DefaultFaultRule handles any otherwise unhandled fault; `AlwaysEnforce` is absent here. The lab maps all `JWT.failed` faults to 401 without `WWW-Authenticate`, unhandled proxy faults to 500 and unhandled target faults to 502. These are teaching simplifications; key availability failures should not be blamed on the caller, and target 502 is not connection-exclusive. Domain 403, temporary 503 and upstream timeout 504 are not configured. With `success.codes=1xx..5xx`, backend HTTP 4xx/5xx stay in the response flow, retaining status with a sanitized body.
 
+## Observability and operational response
+
+In a deployed environment, monitor traffic, latency, and faults by proxy and operation. Classify the origin before acting: a ProxyEndpoint policy fault, a TargetEndpoint connection or processing fault, and an HTTP response from the backend take different paths in this lab. HTTP 401 alone does not prove a caller error because the `JWT.failed` rule can also group operational JWKS failures. API Monitoring latency is measured at the Apigee runtime and excludes prior network hops.
+
+**Production recommendation, not a lab implementation:** record the deployed revision and a correlation identifier, define indicators and thresholds from the API contract and a baseline, assign an owner and runbook to each fault class, protect sensitive log data, and test alerts and rollback in a non-production environment. This repository collects no telemetry and configures no dashboard, SLO, or alert. [API Monitoring](https://cloud.google.com/apigee/docs/api-monitoring) provides signals and diagnosis; [Apigee observability](https://cloud.google.com/apigee/docs/api-platform/get-started/understand-apigee-observability) explains measurement boundaries.
+
 ## Lab boundary
 
 The bundles follow the documented layout and are checked for relationships the repository can prove. The platform must still validate schemas, policy availability, runtime variables, organization/environment resources, connectivity, and distributed behavior.
