@@ -63,7 +63,11 @@ checkLocalReferences(index, outputRoot, "index.html");
 checkLocalReferences(slides, outputRoot, "slides.md");
 
 const slideCount = slides ? slides.split(/^---$/m).length : 0;
-if (slideCount !== 16) failures.push(`quantidade de slides esperada: 16; encontrada: ${slideCount}`);
+if (slideCount !== 18) failures.push(`quantidade de slides esperada: 18; encontrada: ${slideCount}`);
+const sections = slides.split(/^---$/m);
+if (!sections[1]?.includes("## O que vamos explorar") || !sections[2]?.includes("## Sobre mim")) {
+  failures.push("agenda deve ficar entre a capa e Sobre mim");
+}
 const separator = index.match(/data-separator="([^"]+)"/)?.[1];
 if (!separator) {
   failures.push("data-separator não configurado no Reveal.js");
@@ -85,6 +89,7 @@ const timings = [...slides.matchAll(/data-timing="(\d+)"/g)].map((match) => Numb
 if (timings.length !== slideCount) failures.push("cada slide deve possuir data-timing");
 if (timings.slice(0, -1).reduce((total, value) => total + value, 0) !== 1680) failures.push("a exposição deve totalizar 1680 segundos");
 if (timings.at(-1) !== 0) failures.push("o slide de perguntas deve ficar fora do tempo de exposição");
+if (timings[1] < 20 || timings[1] > 30) failures.push("agenda deve durar de 20 a 30 segundos");
 if (/\{\{(?:xml|mermaid|github):/.test(slides)) failures.push("diretivas de geração não resolvidas");
 if (!slides.includes('class="language-xml"')) failures.push("nenhum trecho XML com destaque de sintaxe");
 if (!theme.includes(".reveal-viewport")) failures.push("tema não sobrescreve o viewport padrão do Reveal.js");
@@ -94,7 +99,7 @@ if (!index.includes('data-separator-notes="^Notas?:"') || !index.includes("Revea
   failures.push("Speaker View e separador de notas não estão configurados");
 }
 
-for (const name of ["architecture.svg", "message-lifecycle.svg", "advanced-flow.svg", "deployment-lifecycle.svg"]) {
+for (const name of ["architecture.svg", "message-lifecycle.svg", "trust-boundary.svg", "deployment-lifecycle.svg"]) {
   const path = resolve(outputRoot, "assets", "diagrams", name);
   const svg = read(path);
   if (svg && !/<svg[\s>]/.test(svg)) failures.push(`${name}: conteúdo SVG inválido`);

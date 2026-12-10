@@ -14,5 +14,7 @@
 12. **Observable conditional flow.** `GET /` adds only `x-api-operation: list-orders`, demonstrating conditional execution without moving business logic to the gateway.
 13. **Independent intermediate extension.** KVM and multiple targets live in `orders-routing`, preserving the basic proxy and the primary authentication/traffic example.
 14. **Validated external configuration.** The non-sensitive KVM entry uses a `private.` variable, is not initialized by the bundle, and must match an allowlist before enrichment or routing.
-15. **Fallback only after validation.** The conditional RouteRule precedes the unconditional primary rule. Missing or unknown configuration fails explicitly instead of selecting a backend by accident.
+15. **Default route only after validation.** The conditional RouteRule precedes unconditional `primary-fallback`. Missing or unknown configuration fails explicitly. The rule name does not implement failure-driven failover or load balancing.
 16. **Terraform as lifecycle context.** Documentation names only public Google provider resources and separates bundle, import, deployment, and remote state. It invents no private module interface and runs no infrastructure.
+17. **KVM changes require observable propagation.** `ExpiryTimeInSecs=300` controls each node's local cache; an administrative update does not invalidate all caches immediately. Allowed values, ownership, propagation window, and rollback should accompany a change.
+18. **Operational signals by fault origin.** The recommended observability contract distinguishes policy faults, target faults, and backend HTTP responses, with revision, correlation, owner, and runbook. The lab implements no metrics, alerts, or SLO; HTTP status alone does not prove the cause.

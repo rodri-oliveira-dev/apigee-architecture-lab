@@ -20,7 +20,7 @@ O script percorre todos os `apiproxy/` e `sharedflowbundle/`, analisa cada XML c
 - FlowCallout apontando para Shared Flow ausente no repositório;
 - documentação obrigatória ausente ou vazia.
 
-O workflow `.github/workflows/validate.yml` executa as mesmas verificações e os testes em pushes para `main` e Pull Requests destinados a `main`, com somente `contents: read` e sem segredos.
+O workflow `.github/workflows/validate.yml` executa as mesmas verificações e os testes em pushes para `main` ou `feature/**` e em Pull Requests destinados a `main`, com somente `contents: read` e sem segredos. O job visual também inspeciona os slides em Chromium.
 
 A apresentação possui uma validação complementar e reproduzível:
 
