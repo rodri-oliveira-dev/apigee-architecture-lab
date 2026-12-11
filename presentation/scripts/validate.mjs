@@ -80,7 +80,7 @@ if (!separator) {
   }
 }
 if ((slides.match(/^Notas?:$/gm) ?? []).length !== slideCount) failures.push("cada slide deve possuir notas do apresentador");
-for (const label of ["Mensagem principal", "Abertura", "Explicação principal", "Arquivos demonstrados", "Transição"]) {
+for (const label of ["Fala sugerida"]) {
   if ((slides.match(new RegExp(`\\*\\*${label}:\\*\\*`, "g")) ?? []).length !== slideCount) {
     failures.push(`cada slide deve possuir o campo de notas "${label}"`);
   }

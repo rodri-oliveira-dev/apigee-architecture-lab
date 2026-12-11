@@ -45,7 +45,7 @@ Abertura, agenda e fundamentos (slides 1–9): 5 min; policies, tráfego e rotea
 
 A apresentação acompanha uma API fictícia de pedidos e usa uma pergunta como fio condutor: onde a intenção de uma API bem gerenciada aparece de verdade? A agenda de 25 segundos antecipa o percurso. Ele parte do crescimento da complexidade, separa os planos de configuração e execução, abre o bundle e segue a execução até segurança, roteamento, falhas e implantação. A demonstração recompõe esse caminho a partir de requisições hipotéticas. O encerramento retorna à pergunta inicial e propõe que decisões e limites visíveis tornam a arquitetura revisável e operável.
 
-As notas são apoio para uma conversa, não texto para leitura integral. **Abertura** e **Explicação principal** sustentam a fala. **Contexto arquitetural** oferece aprofundamento seletivo e trade-offs. **Demonstração** contém orientação de palco e navegação, não uma locução a ser recitada.
+As notas separam a fala pronta para ser dita (**Fala sugerida**) das instruções de palco (**Ação**) e do aprofundamento opcional (**Se perguntarem**). Leia apenas a fala sugerida; a transição para o próximo slide já faz parte do texto.
 
 ## Pontos técnicos que não podem ser abreviados
 
@@ -70,7 +70,7 @@ As notas são apoio para uma conversa, não texto para leitura integral. **Abert
 
 ## Ritmo sugerido
 
-Os tempos indicam uma **janela para explicação, demonstração e transição**, não uma meta de palavras. Nas notas, **Abertura** e **Explicação principal** formam a fala essencial. **Contexto arquitetural** é material de aprofundamento seletivo; **Demonstração** orienta a navegação e não precisa ser lida integralmente.
+Os tempos indicam uma **janela para explicação, demonstração e transição**, não uma meta de palavras. Nas notas, **Fala sugerida** é a única locução; **Ação** e **Se perguntarem** são opcionais e não devem ser lidas em voz alta. Use o tempo restante para pausas, apontar o slide e interagir com a audiência.
 
 - Slides 1–9: recapitulação em 5 minutos, usando o material projetado sem abrir cada arquivo. Slide 2: agenda em 25 segundos; slide 3: apresentação pessoal em 30 segundos. No slide 9, explique somente a ordem essencial; deixe exceções para as notas.
 - Slide 4: deixe a pergunta sobre as garantias da chamada estabelecer o problema; não antecipe a solução.
@@ -88,7 +88,7 @@ Os tempos indicam uma **janela para explicação, demonstração e transição**
 
 ## Ensaio e Speaker View
 
-Inicie a apresentação e pressione `S`. Cada slide possui notas próprias com mensagem, abertura, explicação, contexto, demonstração, arquivos e transição. O navegador deve permitir pop-ups para abrir o Speaker View. As notas ficam em elementos próprios do Reveal.js e não aparecem na tela projetada.
+Inicie a apresentação e pressione `S`. Cada slide possui uma fala sugerida e, quando necessário, ações e apoio técnico para perguntas. O navegador deve permitir pop-ups para abrir o Speaker View. As notas ficam em elementos próprios do Reveal.js e não aparecem na tela projetada.
 
 Use o slide 16 para uma **demonstração offline**, sem afirmar que houve uma chamada real ao gateway. Antes da sessão, deixe abertos o [guia de cenários HTTP](http-scenarios.md), o ProxyEndpoint básico, o PreFlow intermediário e as FaultRules do avançado. No terminal, execute `python scripts/demo_http_scenarios.py` e depois `python scripts/validate_bundles.py`. O primeiro lê XMLs para apresentar resultados **condicionais**; não envia HTTP, não emula Apigee e não prova comportamento do runtime. Não execute `curl` para `.invalid` nem gere tráfego de carga.
 

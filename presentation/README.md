@@ -19,7 +19,7 @@ npm ci --prefix presentation
 npm start --prefix presentation
 ```
 
-Abra <http://127.0.0.1:8000>. Em celulares (largura inferior a 768 px) o Reveal ativa a navegação por rolagem. Para forçar esse modo em outras telas, adicione `?view=scroll` à URL. Em desktop, use as setas para navegar, `F` para tela cheia, `O` para visão geral e `S` para abrir o Speaker View. Permita pop-ups para que a janela de notas seja criada. As notas pertencem a cada slide e não aparecem na tela projetada. O servidor HTTP é necessário porque os slides usam um arquivo Markdown externo.
+Abra <http://127.0.0.1:8000>. Em celulares (largura inferior a 768 px) o Reveal ativa a navegação por rolagem. Para forçar esse modo em outras telas, adicione `?view=scroll` à URL. Em desktop, use as setas para navegar, `F` para tela cheia, `O` para visão geral e `S` para abrir o Speaker View. Permita pop-ups para que a janela de notas seja criada. As notas pertencem a cada slide e não aparecem na tela projetada. Leia somente **Fala sugerida**; **Ação** e **Se perguntarem** são apoio e não fazem parte da locução. O servidor HTTP é necessário porque os slides usam um arquivo Markdown externo.
 
 Uma porta alternativa pode ser informada após `--`:
 

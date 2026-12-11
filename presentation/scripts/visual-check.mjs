@@ -57,7 +57,7 @@ try {
           const notes = document.querySelector(".speaker-controls-notes .value");
           return current?.isReady() && upcoming?.isReady() &&
             current.getIndices().h === expected && upcoming.getIndices().h === expected + 1 &&
-            notes?.textContent.includes("Mensagem principal") &&
+            notes?.textContent.includes("Fala sugerida") &&
             notes.textContent.trim() === current.getCurrentSlide().querySelector("aside.notes")?.textContent.trim();
         }, { timeout: 15000 }, index);
 
