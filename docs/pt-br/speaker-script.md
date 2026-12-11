@@ -32,9 +32,11 @@ Como vocês já trabalham com Apigee, vou passar rapidamente pelos fundamentos e
 
 **Fala sugerida:**
 
-Sou Rodrigo de Oliveira. Trabalho há mais de 20 anos com desenvolvimento de software, principalmente com .NET, backend, integrações e sistemas distribuídos. Hoje atuo como arquiteto, desenhando soluções e apoiando os times de engenharia.
+Sou Rodrigo de Oliveira. Trabalho há mais de 20 anos com desenvolvimento de software, principalmente com .NET e desenvolvimento backend.
 
-Fora do trabalho, gosto de filosofia, leitura, jogos retrô e de estar com minha família e meus gatos. Vamos ao nosso problema.
+Fora do trabalho, gosto de filosofia, leitura, jogos retrô e de passar tempo com minha família e meus gatos.
+
+Bom, vamos ao nosso problema.
 
 ## 4. APIs crescem. A complexidade também.
 
@@ -222,19 +224,21 @@ Agora vamos ver como levar essa configuração ao ambiente certo, na ordem certa
 
 **Fala sugerida:**
 
-O bundle que vimos é um artefato versionado. Podemos validá-lo antes do deploy, gerar um ZIP determinístico e registrar sua versão e seu hash.
+Tudo o que vimos até aqui pode ser versionado e entregue por um pipeline.
 
-No Terraform, google_apigee_api importa a configuração, e google_apigee_api_deployment associa a revisão a um environment. Mas a entrega tem dependências: Shared Flow, KVM e environment precisam estar disponíveis na ordem adequada.
+Com o Terraform, podemos importar o bundle do proxy e implantar uma revisão em determinado ambiente.
 
-Outro cuidado é que a criação do recurso não significa que a revisão está pronta para receber tráfego. Precisamos consultar a revisão específica, aguardar READY, interromper em ERROR e definir um timeout. Só depois devemos executar Debug e testes de runtime em ambiente não produtivo.
+Precisamos respeitar a ordem das dependências, como Shared Flows e KVMs.
 
-Módulos reutilizáveis ajudam a padronizar, desde que não escondam dependências. O estado remoto também precisa de proteção, controle de acesso, locking e recuperação.
+Outro cuidado importante: **implantar não significa estar pronto para receber tráfego.**
 
-Este laboratório descreve o ciclo, sem executar Terraform nem criar recursos. Depois da entrega, ainda precisamos saber como a API se comporta.
+Precisamos verificar se a revisão está disponível antes de iniciar os testes.
 
-**Ação (não ler):** Percorra o diagrama: bundle → revisão → environment → readiness → testes. Não abra HCL.
+O Terraform ajuda a tornar esse processo mais previsível, padronizado e reproduzível.
 
-**Se perguntarem (não ler):** A implantação é eventualmente consistente. O laboratório não inclui credenciais, backend de estado nem infraestrutura executável.
+**Ação (não ler):** Percorra o diagrama de implantação, sem abrir código HCL.
+
+**Se perguntarem (não ler):** A implantação é eventualmente consistente. O laboratório apresenta o processo conceitualmente, sem provisionar infraestrutura.
 
 ## 15. Observar, responder e governar
 
@@ -242,21 +246,21 @@ Este laboratório descreve o ciclo, sem executar Terraform nem criar recursos. D
 
 **Fala sugerida:**
 
-Imagine que acabamos de promover uma revisão e começamos a receber erros. Como saber se a origem está numa policy, na conexão com o target ou no próprio backend?
+Depois que uma API entra em produção, precisamos entender como ela está se comportando.
 
-Em um Apigee real, eu começaria por volume, latência e falhas por proxy e operação. Compararia a nova revisão com a linha de base anterior. Um aumento de 401, por exemplo, pode sugerir uma mudança na validação de credenciais, mas não basta para concluir que o cliente está enviando tokens inválidos. Neste exemplo, uma falha de JWKS também pode cair em JWT.failed.
+Podemos começar observando três indicadores: **volume de requisições, latência e erros.**
 
-Um erro de conexão precisa de uma investigação diferente de um backend que respondeu 500. Correlacionar o código de falha, a revisão e o identificador da requisição com a telemetria do backend ajuda a localizar a causa. A coleta deve respeitar minimização de dados e controle de acesso.
+Quando ocorre uma falha, precisamos identificar se ela aconteceu em uma policy, na comunicação com o target ou no próprio backend.
 
-A governança começa antes da promoção: quem responde pela API? Quais limites acionam um alerta? Qual runbook explica como investigar e quando reverter? Se um Shared Flow mudar, quem valida o impacto nos consumidores? Esses critérios precisam estar explícitos, junto com os controles de segurança e os testes proporcionais ao risco.
+Cada situação exige uma investigação diferente.
 
-Aqui não temos runtime, dashboard, alerta ou SLO medido. Os testes locais confirmam propriedades estáticas e a renderização da apresentação. Isso é uma evidência útil, mas não comprova o comportamento em produção.
+A governança complementa esse trabalho. Precisamos definir quem é responsável pela API, quando gerar alertas e como agir diante de uma falha.
 
-Vamos aplicar esse raciocínio aos três bundles, distinguindo o que conseguimos prever do que precisaríamos observar no ambiente.
+Não basta publicar uma API. Precisamos garantir que ela possa ser monitorada, mantida e evoluída com segurança.
 
-**Ação (não ler):** Aponte a lista de critérios no slide e relacione três causas possíveis aos cenários HTTP.
+**Ação (não ler):** Aponte os indicadores e critérios de governança apresentados no slide.
 
-**Se perguntarem (não ler):** API Monitoring não mede todos os saltos anteriores ao runtime. Retenção, SLOs, alertas e rollback são decisões da organização, não implementações deste laboratório.
+**Se perguntarem (não ler):** O laboratório não possui monitoramento real, dashboards, alertas ou SLOs configurados. Esses elementos fazem parte de uma estratégia de produção.
 
 ## 16. Demonstração: siga a evolução
 
@@ -264,23 +268,19 @@ Vamos aplicar esse raciocínio aos três bundles, distinguindo o que conseguimos
 
 **Fala sugerida:**
 
-Agora vamos consolidar o percurso com três exemplos independentes. Antes de cada resultado, tentem prever o comportamento a partir do XML.
+Vamos colocar em prática alguns dos conceitos que vimos.
 
-No básico, procurem o BasePath e a RouteRule. Eles mostram o caminho público e o target escolhido. O backend é fictício; não vamos afirmar que recebemos HTTP 200.
+**No exemplo básico**, conseguimos identificar o caminho público da API e o backend para o qual a requisição será encaminhada.
 
-No intermediário, imaginem uma chamada com chave inválida. Ela falha no VerifyAPIKey e não chega ao SpikeArrest. Com uma chave válida, os controles de rajadas e consumo passam a participar do fluxo e podem produzir 429, conforme os limites efetivos. A quota usa a chave como identificador.
+**No intermediário**, acrescentamos a validação da API Key e os controles de tráfego, com SpikeArrest e Quota.
 
-No avançado, temos três caminhos. JWT.failed é mapeado para 401. Uma falha de conexão com o target é tratada pela regra padrão de 502. Já um backend que responde 404 permanece no fluxo de resposta: o status é preservado, mas o corpo é sanitizado.
+**No avançado**, trabalhamos com JWT, Shared Flows e tratamento de falhas.
 
-Vamos executar o demonstrador e o validador. O primeiro lê as configurações e apresenta resultados condicionais; o segundo verifica XMLs e referências locais. Nenhum deles envia requisições ou emula o runtime do Apigee.
+Vamos executar o demonstrador e o validador para entender o comportamento esperado dessas configurações.
 
-O que acabamos de ver é uma previsão fundamentada na configuração. Para transformar isso em evidência de runtime, precisaríamos de um ambiente real e testes de sucesso e falha.
+Lembrando que estamos analisando os XMLs, e não executando requisições em um ambiente real do Apigee.
 
-Com isso, podemos voltar à pergunta inicial: onde a intenção arquitetural aparece de verdade?
-
-**Ação (não ler):** Antes da sessão: abra docs/pt-br/http-scenarios.md e os ProxyEndpoints. Durante: 30 s básico; 75 s intermediário; 90 s avançado; 45 s comandos. Execute `python scripts/demo_http_scenarios.py` e `python scripts/validate_bundles.py`. Se o terminal atrasar, use o guia. Não execute curl para .invalid.
-
-**Se perguntarem (não ler):** Recursos externos, credenciais e configurações do environment influenciam o comportamento real; os códigos exibidos são hipóteses condicionais.
+**Ação (não ler):** Antes da sessão: abra `docs/pt-br/http-scenarios.md` e os ProxyEndpoints. Durante: 30 s para o básico (BasePath e RouteRule); 75 s para o intermediário (VerifyAPIKey, SpikeArrest e Quota); 90 s para o avançado (JWT, Shared Flow e tratamento de falhas); 45 s para a validação. Execute `python scripts/demo_http_scenarios.py` e `python scripts/validate_bundles.py`. Se o terminal atrasar, use o guia. Não execute curl para .invalid.
 
 ## 17. Uma API bem gerenciada torna decisões explícitas.
 
@@ -288,17 +288,15 @@ Com isso, podemos voltar à pergunta inicial: onde a intenção arquitetural apa
 
 **Fala sugerida:**
 
-No começo, perguntei onde aparece a intenção de uma API bem gerenciada. Ao longo da apresentação, vimos essa intenção na ordem dos flows, na posição dos controles, no escopo da identidade, nas fronteiras de confiança, no tratamento de falhas e na forma de entregar uma revisão.
+O que eu gostaria que vocês levassem desta apresentação é que o Apigee vai muito além de simplesmente encaminhar requisições.
 
-Pensem em um proxy que vocês mantêm hoje. Existe alguma decisão de segurança, tráfego, reuso ou operação que poderia estar mais explícita? Não precisamos responder agora; a ideia é levar uma pergunta concreta para a próxima revisão de arquitetura.
+Ele nos permite tomar decisões sobre segurança, controle de tráfego, integração e governança.
 
-Os XMLs versionados ajudam a revisar essas escolhas e a discutir seus trade-offs. A validação estática ajuda a encontrar problemas cedo, mas o próximo passo seria exercitar o comportamento em um ambiente de teste, incluindo os cenários de falha, limites e rollout.
+Mas a qualidade da arquitetura depende de como utilizamos esses recursos.
 
-Para mim, uma boa arquitetura não é a que esconde toda a complexidade. É a que torna suas decisões e seus limites compreensíveis para as pessoas que precisam mantê-la e operá-la.
+Para mim, uma boa arquitetura não é aquela que esconde a complexidade, mas aquela que torna suas decisões compreensíveis para quem precisa mantê-la e evoluí-la.
 
-Obrigado por acompanharem esse percurso. Agora quero ouvir as perguntas e os cenários de vocês.
-
-**Ação (não ler):** Faça uma pausa breve após a pergunta sobre o proxy que a audiência mantém.
+**Ação (não ler):** Faça uma breve pausa antes de avançar para o slide de perguntas.
 
 ## 18. Perguntas?
 
