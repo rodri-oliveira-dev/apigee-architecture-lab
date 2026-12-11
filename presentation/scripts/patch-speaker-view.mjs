@@ -10,7 +10,7 @@ export function patchSpeakerView(source, version) {
   if ([...source.matchAll(pattern)].length !== 1) {
     throw new Error("Bloco de mensagens do Speaker View não encontrado de forma inequívoca");
   }
-  return source.replace(pattern, [
+  let patched = source.replace(pattern, [
     "if( typeof event.data !== 'string' ) return;",
     "var data;",
     "try { data = JSON.parse( event.data ); } catch( error ) { return; }",
@@ -24,10 +24,42 @@ export function patchSpeakerView(source, version) {
     "    if( data.type === 'connect' && typeof data.url !== 'string' ) return;",
     "  } else return;",
     "} else if( data.namespace === 'reveal' ) {",
-    "  if( !currentSlide || event.source !== currentSlide.contentWindow || typeof data.eventName !== 'string' ) return;",
+    "  if( !currentSlide || !upcomingSlide || typeof data.eventName !== 'string' ) return;",
+    "  if( event.source !== currentSlide.contentWindow && !(event.source === upcomingSlide.contentWindow && data.eventName === 'ready') ) return;",
     "  if( !data.state || typeof data.state !== 'object' || Array.isArray( data.state ) ) return;",
     "} else return;",
     "clearTimeout( connectionTimeout );",
     "connectionStatus.style.display = 'none';"
   ].join("\n\t\t\t\t\t"));
+
+  // The initial state must be sent only after both frames are listening.
+  // Upstream waits for the current preview alone; a slower upcoming iframe
+  // can miss the initial setState/next messages and display the wrong slide.
+  function replaceOnce(before, after) {
+    const first = patched.indexOf(before);
+    if (first < 0 || patched.indexOf(before, first + before.length) >= 0) {
+      throw new Error("Trecho de sincronização do Speaker View não encontrado de forma inequívoca");
+    }
+    patched = patched.replace(before, after);
+  }
+
+  replaceOnce(
+    "var connectionTimeout = setTimeout",
+    "var currentPreviewReady = false, upcomingPreviewReady = false;\\n\\t\\t\\t\\tvar connectionTimeout = setTimeout"
+      .replaceAll("\\n", "\n").replaceAll("\\t", "\t")
+  );
+  replaceOnce(
+    "if( /ready/.test( data.eventName ) ) {",
+    [
+      "if( data.eventName === 'ready' ) {",
+      "  if( event.source === currentSlide.contentWindow ) currentPreviewReady = true;",
+      "  if( event.source === upcomingSlide.contentWindow ) upcomingPreviewReady = true;",
+      "  if( !currentPreviewReady || !upcomingPreviewReady ) return;"
+    ].join("\n\t\t\t\t\t\t")
+  );
+  replaceOnce(
+    "'&scrollActivationWidth=false&controls=false' + hash",
+    "'&scrollActivationWidth=false&controls=false&postMessageEvents=true' + hash"
+  );
+  return patched;
 }

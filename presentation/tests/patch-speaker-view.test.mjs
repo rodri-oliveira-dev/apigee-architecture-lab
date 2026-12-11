@@ -24,10 +24,12 @@ test("message guard ignores invalid payloads and accepts the actual protocol fro
   const guard = patched.slice(start, end);
   const opener = {};
   const preview = {};
+  const upcoming = {};
   const callback = () => {};
   const accept = runInNewContext("(function(event) {" + guard + "return true;})", {
     window: { opener },
     currentSlide: { contentWindow: preview },
+    upcomingSlide: { contentWindow: upcoming },
     pendingCalls: { 1: callback },
     connectionTimeout: 1,
     clearTimeout: () => {}
@@ -46,4 +48,14 @@ test("message guard ignores invalid payloads and accepts the actual protocol fro
   }
   assert.equal(accept({ data: slide, source: preview }), true);
   assert.equal(accept({ data: slide, source: opener }), undefined);
+  assert.equal(accept({ data: slide, source: upcoming }), undefined);
+  const ready = JSON.stringify({ namespace: "reveal", eventName: "ready", state });
+  assert.equal(accept({ data: ready, source: upcoming }), true);
+});
+
+test("both previews report readiness before the initial state handshake", () => {
+  const patched = patchSpeakerView(bundle, version);
+  assert.ok(patched.includes("var currentPreviewReady = false, upcomingPreviewReady = false;"));
+  assert.ok(patched.includes("if( !currentPreviewReady || !upcomingPreviewReady ) return;"));
+  assert.ok(patched.includes("&scrollActivationWidth=false&controls=false&postMessageEvents=true"));
 });
