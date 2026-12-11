@@ -55,7 +55,11 @@ for (const tag of ["og:title", "og:description", "og:image", "og:image:alt", "og
     failures.push(`metadado de compartilhamento ausente: ${tag}`);
   }
 }
-if (!index.includes("scrollActivationWidth: 768")) failures.push("modo scroll mobile ausente");
+if (!index.includes("scrollActivationWidth: speakerReceiver ? false : 768") ||
+    !index.includes('new URLSearchParams(window.location.search).has("receiver")') ||
+    !index.includes('view: !speakerReceiver && window.matchMedia("(max-width: 767px)").matches ? "scroll" : "slide"')) {
+  failures.push("modo scroll mobile ou isolamento dos previews do Speaker View ausente");
+}
 if (["rodri-oliveira-dev.github.io", "rodrioliveira.com"].some((host) => slides.includes(`${host}/assets/profile/`))) {
   failures.push("retrato ainda depende de URL remota no navegador");
 }

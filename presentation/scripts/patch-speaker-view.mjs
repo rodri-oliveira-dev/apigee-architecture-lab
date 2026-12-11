@@ -45,8 +45,7 @@ export function patchSpeakerView(source, version) {
 
   replaceOnce(
     "var connectionTimeout = setTimeout",
-    "var currentPreviewReady = false, upcomingPreviewReady = false;\\n\\t\\t\\t\\tvar connectionTimeout = setTimeout"
-      .replaceAll("\\n", "\n").replaceAll("\\t", "\t")
+    "var currentPreviewReady = false, upcomingPreviewReady = false;\n\t\t\t\tvar connectionTimeout = setTimeout"
   );
   replaceOnce(
     "if( /ready/.test( data.eventName ) ) {",
