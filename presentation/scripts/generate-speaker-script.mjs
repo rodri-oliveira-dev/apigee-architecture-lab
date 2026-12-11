@@ -40,18 +40,12 @@ const sections = slides.map((slide, index) => {
   const htmlTitle = slide.match(/<h2>([\s\S]*?)<\/h2>/i)?.[1];
   const title = cleanInline(markdownTitle ?? htmlTitle ?? `Slide ${index + 1}`);
   const notes = slide.split(/^Notas:\s*$/m)[1]?.trim() ?? "";
-  const message = field(notes, "Mensagem principal");
-  const speechParts = [
-    field(notes, "Abertura"),
-    field(notes, "Explicação principal"),
-    field(notes, "Contexto arquitetural"),
-    field(notes, "Demonstração")
-  ].filter(Boolean);
-  const files = field(notes, "Arquivos demonstrados");
-  const transition = field(notes, "Transição");
+  const speech = field(notes, "Fala sugerida");
+  const action = field(notes, "Ação");
+  const support = field(notes, "Se perguntarem");
 
-  if (!timing || !message || !speechParts.length || !files || !transition) {
-    throw new Error(`Slide ${index + 1} (${title}) não possui todos os campos obrigatórios nas notas.`);
+  if (!timing || !speech) {
+    throw new Error(`Slide ${index + 1} (${title}) não possui tempo ou fala sugerida.`);
   }
 
   return [
@@ -59,15 +53,11 @@ const sections = slides.map((slide, index) => {
     "",
     `**Tempo estimado:** ${duration(timing)}`,
     "",
-    `**Mensagem principal:** ${message}`,
-    "",
     "**Fala sugerida:**",
     "",
-    speechParts.join("\n\n"),
-    "",
-    `**Arquivos demonstrados:** ${files}`,
-    "",
-    `**Transição:** ${transition}`
+    speech,
+    ...(action ? ["", `**Ação (não ler):** ${action}`] : []),
+    ...(support ? ["", `**Se perguntarem (não ler):** ${support}`] : [])
   ].join("\n");
 });
 
@@ -76,7 +66,7 @@ const output = [
   "",
   "> Documento gerado a partir das notas de `presentation/slides.md`. Não edite este arquivo manualmente; execute `npm run generate:speaker-script --prefix presentation`.",
   "",
-  "A exposição planejada dura 28 minutos. O slide de perguntas fica fora desse tempo.",
+  "A exposição planejada dura 28 minutos. O slide de perguntas fica fora desse tempo. Leia somente a fala sugerida; ação e apoio são instruções e material de consulta.",
   "",
   ...sections.flatMap((section) => [section, ""])
 ].join("\n").trimEnd() + "\n";

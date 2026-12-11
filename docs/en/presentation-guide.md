@@ -45,7 +45,7 @@ The opening timings are 40 s for the cover, 25 s for the agenda, 30 s for the sp
 
 The presentation follows a fictitious orders API and uses one question as its narrative thread: where does the intent of a well-managed API become visible? It starts with growing complexity, separates gateway execution from API Management, opens the bundle, and follows execution through security, routing, faults, and deployment. The demonstration reconstructs that path from hypothetical requests. The conclusion returns to the opening question and proposes that visible decisions and limits make architecture reviewable and operable.
 
-The notes support a conversation rather than a verbatim reading. **Opening** and **Main explanation** carry the essential talk. **Architectural context** provides optional depth and trade-offs. **Demonstration** contains stage and navigation guidance, not narration to be recited.
+The notes separate ready-to-speak narration (**Fala sugerida**) from stage directions (**Ação**) and optional technical depth (**Se perguntarem**). Read only the suggested speech; transitions are built into it.
 
 ## Technical points to preserve
 
@@ -75,7 +75,7 @@ Ask whether an invalid key reaches SpikeArrest, whether two keys share a quota, 
 
 ## Rehearsal and Speaker View
 
-Start the deck and press `S`. Every slide has its own notes. The browser must allow pop-ups for Speaker View. Reveal.js keeps those notes out of the projected slide.
+Start the deck and press `S`. Every slide has its own suggested speech and, when needed, stage directions and optional technical support. The browser must allow pop-ups for Speaker View. Reveal.js keeps those notes out of the projected slide.
 
 ## Official references
 

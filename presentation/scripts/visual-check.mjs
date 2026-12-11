@@ -45,11 +45,102 @@ try {
     await page.keyboard.press("s");
     const speakerView = await popupPromise;
     try {
-      await speakerView.waitForSelector(".speaker-controls-notes", { timeout: 10000 });
-      await speakerView.waitForFunction(
-        () => document.querySelector(".speaker-controls-notes")?.textContent.includes("Mensagem principal"),
-        { timeout: 10000 }
-      );
+      const speakerErrors = [];
+      const mainErrors = [];
+      const onMainError = (error) => mainErrors.push(error.message);
+      page.on("pageerror", onMainError);
+      speakerView.on("pageerror", (error) => speakerErrors.push(error.message));
+      try {
+        let stage = "initial synchronization";
+        const snapshot = () => speakerView.evaluate(() => {
+          const preview = (selector) => {
+            const frame = document.querySelector(selector);
+            const deck = frame?.contentWindow?.Reveal;
+            return {
+              src: frame?.getAttribute("src"),
+              ready: deck?.isReady(),
+              index: deck?.getIndices().h,
+              view: deck?.getConfig().view,
+              scroll: deck?.isScrollView()
+            };
+          };
+          return {
+            current: preview("#current-slide iframe"),
+            upcoming: preview("#upcoming-slide iframe"),
+            notes: document.querySelector(".speaker-controls-notes .value")?.textContent.slice(0, 160),
+            status: document.querySelector("#connection-status")?.textContent,
+            pacing: document.querySelector(".speaker-controls-time .pacing")?.style.display
+          };
+        });
+        const waitForSpeakerState = async (index) => {
+          stage = "preview/notes for slide " + (index + 1);
+          try {
+            await speakerView.waitForFunction((expected) => {
+              const current = document.querySelector("#current-slide iframe")?.contentWindow?.Reveal;
+              const upcoming = document.querySelector("#upcoming-slide iframe")?.contentWindow?.Reveal;
+              const notes = document.querySelector(".speaker-controls-notes .value");
+              const normalize = (text) => text?.replace(/\s+/g, " ").trim();
+              return current?.isReady() && upcoming?.isReady() &&
+                !current.isScrollView() && !upcoming.isScrollView() &&
+                current.getIndices().h === expected && upcoming.getIndices().h === expected + 1 &&
+                notes?.textContent.includes("Fala sugerida") &&
+                normalize(notes.textContent) === normalize(current.getCurrentSlide().querySelector("aside.notes")?.textContent);
+            }, { timeout: 15000 }, index);
+          } catch (error) {
+            throw new Error(stage + ": " + error.message + "; snapshot=" + JSON.stringify(await snapshot()) +
+              "; mainIndex=" + await page.evaluate(() => Reveal.getIndices().h) +
+              "; errors=" + JSON.stringify([...speakerErrors, ...mainErrors]));
+          }
+        };
+        const waitForMain = async (index, description) => {
+          try {
+            await page.waitForFunction((expected) => Reveal.getIndices().h === expected, {}, index);
+          } catch (error) {
+            throw new Error(description + ": " + error.message + "; snapshot=" + JSON.stringify(await snapshot()) +
+              "; mainIndex=" + await page.evaluate(() => Reveal.getIndices().h) +
+              "; errors=" + JSON.stringify([...speakerErrors, ...mainErrors]));
+          }
+        };
+
+        await waitForSpeakerState(0);
+        const currentFrame = await (await speakerView.$("#current-slide iframe")).contentFrame();
+        // The preview is a real same-origin sender. Foreign payloads must not throw
+        // or prevent subsequent valid Reveal messages from being processed.
+        await currentFrame.evaluate(() => {
+          for (const payload of [{ source: "unrelated" }, "not JSON", "null", "[]", "{}"]) {
+            parent.postMessage(payload, location.origin);
+          }
+        });
+
+        // The presenter controls the projected deck without waiting for pacing.
+        await speakerView.bringToFront();
+        await speakerView.keyboard.press("ArrowRight");
+        await waitForMain(1, "ArrowRight in Speaker View");
+        await waitForSpeakerState(1);
+        await speakerView.keyboard.press("ArrowRight");
+        await waitForMain(2, "second ArrowRight in Speaker View");
+        await waitForSpeakerState(2);
+
+        // Navigation from the projected deck must also update both previews and notes.
+        await page.bringToFront();
+        await page.keyboard.press("ArrowLeft");
+        await waitForMain(1, "ArrowLeft in main deck");
+        await waitForSpeakerState(1);
+
+        // The clock remains active and pacing remains visible.
+        const timerSelector = ".speaker-controls-time .timer .seconds-value";
+        const elapsed = await speakerView.$eval(timerSelector, (element) => element.textContent);
+        await speakerView.waitForFunction((previous, selector) => {
+          const seconds = document.querySelector(selector);
+          const pacing = document.querySelector(".speaker-controls-time .pacing");
+          return seconds?.textContent !== previous && pacing && getComputedStyle(pacing).display !== "none";
+        }, { timeout: 5000 }, elapsed, timerSelector);
+        if (speakerErrors.length || mainErrors.length) {
+          throw new Error([...speakerErrors, ...mainErrors].join("; "));
+        }
+      } finally {
+        page.off("pageerror", onMainError);
+      }
     } finally {
       await speakerView.close();
     }

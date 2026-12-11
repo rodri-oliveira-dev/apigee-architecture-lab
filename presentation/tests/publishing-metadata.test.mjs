@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import assert from "node:assert/strict";
 import test from "node:test";
+import { runInNewContext } from "node:vm";
 
 const html = readFileSync(new URL("../index.html", import.meta.url), "utf8");
 const slides = readFileSync(new URL("../slides.md", import.meta.url), "utf8");
@@ -26,8 +27,46 @@ test("fotografia é local no pacote gerado", () => {
   }
   assert.ok(build.includes('writeFileSync(join(imagesRoot, "rodrigo-about.webp"), portrait)'));
 });
+// Execute the actual inline initialization instead of matching a literal option.
+// A narrow speaker receiver is deliberately different from a mobile visitor.
+function revealConfig(search, viewportWidth) {
+  const scripts = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)];
+  assert.equal(scripts.length, 1, "initialização inline única");
+  let config;
+  runInNewContext(scripts[0][1], {
+    URLSearchParams,
+    window: {
+      location: { search },
+      matchMedia(query) {
+        assert.equal(query, "(max-width: 767px)");
+        return { matches: viewportWidth <= 767 };
+      }
+    },
+    Reveal: { initialize(options) { config = options; } },
+    RevealMarkdown: {},
+    RevealHighlight: {},
+    RevealNotes: {}
+  });
+  assert.ok(config, "Reveal.initialize deve ser chamado");
+  return config;
+}
+
 test("scroll view é ativada em telas estreitas sem perder canvas 16:9", () => {
-  assert.ok(html.includes('scrollActivationWidth: 768'));
-  assert.ok(html.includes('width: 1280'));
-  assert.ok(html.includes('height: 720'));
+  for (const [width, expectedView] of [[390, "scroll"], [767, "scroll"], [768, "slide"], [1920, "slide"]]) {
+    const config = revealConfig("", width);
+    assert.equal(config.view, expectedView, "viewport " + width);
+    assert.equal(config.scrollActivationWidth, 768);
+    assert.equal(config.width, 1280);
+    assert.equal(config.height, 720);
+  }
+});
+
+test("previews do Speaker View mantêm modo slide e desativam rolagem responsiva", () => {
+  for (const width of [390, 640, 1280]) {
+    const config = revealConfig("?receiver&progress=false", width);
+    assert.equal(config.view, "slide", "receiver " + width);
+    assert.equal(config.scrollActivationWidth, false);
+    assert.equal(config.width, 1280);
+    assert.equal(config.height, 720);
+  }
 });

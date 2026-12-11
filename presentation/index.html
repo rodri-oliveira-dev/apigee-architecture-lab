@@ -44,6 +44,8 @@
     <script src="vendor/reveal/highlight.js"></script>
     <script src="vendor/reveal/notes.js"></script>
     <script>
+      // The speaker previews are small iframes, not mobile presentations.
+      const speakerReceiver = new URLSearchParams(window.location.search).has("receiver");
       Reveal.initialize({
         width: 1280,
         height: 720,
@@ -59,8 +61,8 @@
         transition: "fade",
         backgroundTransition: "fade",
         transitionSpeed: "fast",
-        view: window.matchMedia("(max-width: 767px)").matches ? "scroll" : "slide",
-        scrollActivationWidth: 768,
+        view: !speakerReceiver && window.matchMedia("(max-width: 767px)").matches ? "scroll" : "slide",
+        scrollActivationWidth: speakerReceiver ? false : 768,
         scrollLayout: "compact",
         scrollSnap: "proximity",
         scrollProgress: "auto",

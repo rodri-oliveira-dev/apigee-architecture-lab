@@ -18,17 +18,13 @@
 </div>
 
 Notas:
-**Mensagem principal:** Esta sessão usa bundles XML reais para revisitar fundamentos e tornar decisões de arquitetura do Apigee concretas e discutíveis.
+**Fala sugerida:**
 
-**Abertura:** Onde aparece a intenção de uma API bem gerenciada? Vamos seguir essa pergunta pelos bundles de uma API fictícia de pedidos. [pausa breve]
+Hoje quero conversar sobre o Apigee a partir de uma API fictícia de pedidos. Vamos seguir a configuração de um proxy simples até os controles de tráfego, segurança e tratamento de falhas.
 
-**Explicação principal:** Os exemplos são independentes: proxy mínimo, tráfego, roteamento, JWT e falhas. Ao final, vocês devem conseguir explicar a ordem dos flows, justificar controles e localizar riscos de confiança e implantação. Não é uma solução pronta para produção.
+A ideia é entender onde cada decisão aparece no XML, por que ela foi tomada e quais são seus limites. Os exemplos são independentes e não representam uma solução pronta para produção. Primeiro, vou mostrar o caminho que vamos percorrer.
 
-**Contexto arquitetural:** A conversa parte de bundles XML versionados e aproxima duas perspectivas: onde cada policy executa e quais dependências, limites e custos operacionais essa escolha cria. Não há provisionamento GCP nem execução de chamadas no runtime Apigee.
-
-**Arquivos demonstrados:** `README.md`, `examples/` e `presentation/slides.md`.
-
-**Transição:** Primeiro, o mapa do percurso; depois, de onde vem o olhar que vou usar nesta conversa.
+**Se perguntarem:** O laboratório usa bundles versionados e validação estática. Não provisiona GCP nem executa chamadas reais no Apigee.
 
 ---
 
@@ -46,15 +42,11 @@ Notas:
 </div>
 
 Notas:
-**Mensagem principal:** Quatro blocos conectam a fronteira arquitetural às decisões de operação da API fictícia de pedidos.
+**Fala sugerida:**
 
-**Abertura:** O percurso tem quatro partes: fundamentos, policies e roteamento, segurança e resiliência, governança e operação.
+Dividi nossa conversa em quatro partes: fundamentos, policies e roteamento, segurança e resiliência, e, por fim, governança e operação.
 
-**Explicação principal:** Como vocês já usam Apigee, vamos revisar o modelo de execução rapidamente e concentrar a conversa nas decisões, nos trade-offs e nos limites dos exemplos. Perguntas mais longas ficam para o final.
-
-**Arquivos demonstrados:** Nenhum.
-
-**Transição:** Antes dos bundles, uma apresentação pessoal breve.
+Como vocês já trabalham com Apigee, vou passar rapidamente pelos fundamentos e dedicar mais tempo às decisões arquiteturais. Antes de começar, uma breve apresentação minha.
 
 ---
 
@@ -82,17 +74,13 @@ Notas:
 </div>
 
 Notas:
-**Mensagem principal:** Minha experiência com software corporativo e sistemas distribuídos orienta uma leitura prática, e não promocional, do Apigee.
+**Fala sugerida:**
 
-**Abertura:** Sou Rodrigo de Oliveira. Trabalho há mais de 20 anos com desenvolvimento e arquitetura de sistemas corporativos.
+Sou Rodrigo de Oliveira. Trabalho há mais de 20 anos com desenvolvimento de software, principalmente com .NET e desenvolvimento backend.
 
-**Explicação principal:** Minha trajetória passa por .NET, backend, integrações e sistemas distribuídos. Hoje desenho soluções e padrões com times de engenharia. Esse olhar orienta a leitura do Apigee como fronteira entre responsabilidades.
+Fora do trabalho, gosto de filosofia, leitura, jogos retrô e de passar tempo com minha família e meus gatos.
 
-**Contexto arquitetural:** Fora do trabalho, gosto de filosofia, leitura, jogos retrô, um bom café e tempo com minha família e meus gatos. Agora podemos voltar a um problema que provavelmente é familiar para muita gente aqui.
-
-**Arquivos demonstrados:** Nenhum; foto, descrição profissional e interesses foram adaptados do meu portfólio público, disponível no próprio slide.
-
-**Transição:** Se essa fronteira fica entre tantos sistemas e interesses, por que apenas rotear chamadas deixa de ser suficiente?
+Bom, vamos ao nosso problema.
 
 ---
 
@@ -110,17 +98,13 @@ Notas:
 <p class="takeaway">A fronteira da API precisa ser <strong>administrada</strong>, não apenas roteada.</p>
 
 Notas:
-**Mensagem principal:** O crescimento das APIs transforma segurança, capacidade e evolução em responsabilidades arquiteturais compartilhadas.
+**Fala sugerida:**
 
-**Abertura:** Uma API de pedidos nasce com um consumidor e um backend. Então chegam novos canais, parceiros e tráfego. Qual desafio aparece primeiro nas revisões de vocês? [pausa breve]
+Imaginem uma API de pedidos que começa com um consumidor e um backend. À medida que chegam novos canais e parceiros, crescem as preocupações com segurança, capacidade e evolução do contrato.
 
-**Explicação principal:** O contrato precisa continuar estável enquanto crescem os controles de acesso e consumo. Vamos revisar quais garantias acompanham cada chamada e quais escolhas pertencem ao gateway.
+O desafio é decidir quais controles devem ficar no gateway e quais continuam sendo responsabilidade do backend. Para isso, precisamos separar configuração de processamento.
 
-**Contexto arquitetural:** Uma fronteira administrada pode concentrar preocupações transversais sem transformar o gateway no dono da regra de negócio. Esse limite é importante. Centralizar tudo seria tão problemático quanto duplicar tudo. A arquitetura precisa decidir o que pertence ao runtime e o que pertence ao ciclo de vida mais amplo da API.
-
-**Arquivos demonstrados:** `README.md`, seção “API Gateway e API Management”.
-
-**Transição:** Essa diferença entre acompanhar uma chamada e cuidar da API ao longo do tempo nos leva a dois termos que costumam ser misturados.
+**Se perguntarem:** Centralizar preocupações transversais não significa transferir indiscriminadamente regras de negócio ao gateway.
 
 ---
 
@@ -145,17 +129,17 @@ Notas:
 <p class="takeaway"><strong>API Management integra ambos.</strong> Planos descrevem responsabilidades, não uma topologia física universal.</p>
 
 Notas:
-**Mensagem principal:** Control Plane configura e governa; Runtime Plane processa tráfego. API Management engloba ambos e o ciclo de vida das APIs.
+**Fala sugerida:**
 
-**Abertura:** Separemos configuração e processamento para localizar responsabilidades.
+No Apigee, precisamos separar duas responsabilidades.
 
-**Explicação principal:** No Control Plane, configuramos e implantamos revisões. No Runtime Plane, a revisão implantada executa flows e encaminha mensagens. API Management abrange também produtos, publicação e governança. Os XMLs descrevem o comportamento desejado no runtime.
+O Control Plane é onde configuramos e implantamos os proxies. Já o Runtime Plane é onde as requisições são efetivamente processadas e as policies executadas.
 
-**Contexto arquitetural:** Esta é uma divisão de responsabilidades, não um desenho de máquinas ou redes. A distribuição física varia entre Apigee gerenciado e hybrid; não inferimos topologia a partir deste slide. Publicar uma configuração também não comprova que todos os processadores já a receberam: a implantação é eventualmente consistente e requer verificação de prontidão. A ferramenta oferece mecanismos; a organização define responsabilidades, observabilidade e processos de mudança.
+Quando falamos em API Management, estamos olhando para algo mais amplo, que também envolve publicação, produtos e governança das APIs.
 
-**Arquivos demonstrados:** `README.md` e `README.en.md`, seção de gateway versus management.
+Com essa diferença em mente, vamos entender onde o gateway se posiciona entre o consumidor e o backend.
 
-**Transição:** Com esse escopo claro, podemos voltar à nossa chamada e localizar o papel específico do proxy entre consumidor e backend.
+**Se perguntarem:** A separação é lógica, não necessariamente física. A topologia depende do modelo de implantação. Uma revisão publicada também precisa ter sua prontidão verificada.
 
 ---
 
@@ -177,19 +161,15 @@ Notas:
 <div class="source-line">Fonte: <code>docs/pt-br/architecture.md</code> · {{github:docs/pt-br/architecture.md|Ver documentação}}</div>
 
 Notas:
-**Mensagem principal:** Consumidor, gateway, provedor de identidade e backend possuem responsabilidades distintas; o limite exato depende do contexto.
+**Fala sugerida:**
 
-**Abertura:** Sigamos uma chamada de pedidos. Cada bloco responde por uma parte da confiança.
+Vamos acompanhar uma requisição. O consumidor envia a chamada e sua credencial; quando aplicável, o provedor de identidade emite o token. O gateway valida a chamada, aplica controles transversais e decide para onde encaminhá-la.
 
-**Explicação principal:** O consumidor apresenta a chamada e a credencial; o IdP emite identidade quando aplicável. O gateway valida, aplica controles transversais e roteia. O backend mantém estado, regras de pedidos e autorização de domínio. O ProxyEndpoint expõe a interface; RouteRule escolhe o TargetEndpoint. Essa divisão é contextual.
+O backend continua responsável pelos dados, pelas regras de pedidos e pela autorização de domínio. No Apigee, o ProxyEndpoint expõe a interface, e a RouteRule seleciona o TargetEndpoint. Vamos ver como isso aparece no bundle.
 
-**Contexto arquitetural:** O gateway pode aplicar autorização técnica de escopo ou produto, mas não deve absorver indiscriminadamente persistência, regra de negócio ou autorização de domínio. Há exceções justificáveis, como composição ou transformação na borda; custo, acoplamento e ownership precisam ser explícitos. Separar contrato público e conexão de destino reduz impacto de mudanças, mas não elimina dependências de ambiente, target e credenciais.
+**Ação:** Percorra o diagrama da esquerda para a direita. O destino .invalid é fictício.
 
-**Demonstração:** Percorra o Mermaid da esquerda para a direita. Ao chegar ao target, mencione que o destino `.invalid` é fictício. Use apenas o diagrama projetado e deixe os arquivos para consulta posterior.
-
-**Arquivos demonstrados:** `docs/pt-br/architecture.md` e `examples/01-basic/apiproxy/targets/default.xml`.
-
-**Transição:** O diagrama mostra responsabilidades. Para entender como elas se tornam configuração, precisamos abrir essa caixa e olhar o bundle.
+**Se perguntarem:** A fronteira é contextual. Composição ou transformação na borda pode ser justificável; avalie custo, acoplamento e responsabilidade.
 
 ---
 
@@ -222,19 +202,15 @@ apiproxy/
 <div class="source-line"><code>examples/01-basic/apiproxy/</code> · {{github:examples/01-basic/apiproxy/orders-basic.xml|Ver descritor}}</div>
 
 Notas:
-**Mensagem principal:** Esta árvore é um exemplo de bundle XML tradicional do Apigee, não uma estrutura universal de API Gateways.
+**Fala sugerida:**
 
-**Abertura:** O bundle XML torna visíveis essas responsabilidades.
+Esta é a estrutura tradicional de um proxy no Apigee. O descritor identifica o proxy. Em proxies ficam a interface e as rotas; em targets, os destinos. Policies e resources aparecem quando necessários.
 
-**Explicação principal:** O descritor identifica o proxy. `proxies/` guarda interface e rotas; `targets/`, destinos. `policies/` e `resources/` aparecem quando necessários. Esta é a estrutura tradicional do bundle Apigee, não uma regra universal.
+Mais importante do que memorizar as pastas é entender como os XMLs se referenciam.
 
-**Contexto arquitetural:** Há dois cuidados aqui. Primeiro, `manifests/` não faz parte da estrutura padrão de bundle documentada pelo Apigee, então não criamos uma pasta artificial. Segundo, esta é a estrutura tradicional de um bundle XML do Apigee, não um modelo universal para gateways. O laboratório privilegia XMLs versionados, embora a plataforma também permita autoria pela interface e por APIs.
+**Ação:** Aponte a árvore projetada; não abra arquivos.
 
-**Demonstração:** Aponte a árvore no slide; não abra arquivos nesta etapa.
-
-**Arquivos demonstrados:** `examples/01-basic/apiproxy/orders-basic.xml`, `examples/01-basic/apiproxy/proxies/default.xml` e `examples/01-basic/apiproxy/targets/default.xml`.
-
-**Transição:** Conhecer as pastas ajuda, mas o ponto mais interessante está nas referências que conectam um XML ao outro.
+**Se perguntarem:** Não é uma estrutura universal de gateways. manifests/ não é pasta padrão documentada; XML também não é a única forma de autoria.
 
 ---
 
@@ -260,19 +236,15 @@ Notas:
 </div>
 
 Notas:
-**Mensagem principal:** A configuração é declarativa, mas possui dependências referenciais que o repositório consegue validar estaticamente.
+**Fala sugerida:**
 
-**Abertura:** Aqui convivem o caminho público e o destino interno.
+Aqui vemos a ligação entre o contrato público e o backend. O BasePath define parte do caminho exposto ao consumidor. A RouteRule referencia o TargetEndpoint pelo nome.
 
-**Explicação principal:** `BasePath` participa do contrato público. RouteRule referencia o TargetEndpoint por nome; o validador confere essa ligação. O consumidor conhece o caminho, enquanto a conexão com o backend fica no target.
+Nosso validador confere essa referência antes de qualquer deploy. Isso ajuda a encontrar erros cedo. Agora vamos entender em que momento cada configuração executa.
 
-**Contexto arquitetural:** Referências por nome ajudam no desacoplamento, mas também abrem espaço para erros silenciosos de digitação. Como fazemos esse erro aparecer cedo? Neste repositório, um script verifica RouteRules, Steps e FlowCallouts. É uma validação útil, mas deliberadamente menor que a validação completa da plataforma.
+**Ação:** Aponte o nome do target nos dois trechos de XML.
 
-**Demonstração:** Explique que o build extrai o trecho diretamente do XML. No código projetado, mostre que o nome da RouteRule deve corresponder ao TargetEndpoint. A comparação completa fica disponível no link. [pausa breve]
-
-**Arquivos demonstrados:** `examples/01-basic/apiproxy/proxies/default.xml`, `examples/01-basic/apiproxy/targets/default.xml` e `scripts/validate_bundles.py`.
-
-**Transição:** Já sabemos onde a configuração está e como as referências se ligam. Falta a pergunta que mais afeta o comportamento: em que momento cada trecho executa?
+**Se perguntarem:** O build extrai os trechos do XML real. O validador confere RouteRules, Steps e FlowCallouts, mas não substitui a validação do Apigee.
 
 ---
 
@@ -294,19 +266,21 @@ Notas:
 <div class="source-line"><code>docs/pt-br/architecture.md</code> · {{github:docs/pt-br/architecture.md|Ver sequência completa}}</div>
 
 Notas:
-**Mensagem principal:** A ordem entre endpoints se inverte na resposta; a ordem interna se mantém, falhas desviam para FaultRules e o PostClientFlow ocorre após o envio.
+**Fala sugerida:**
 
-**Abertura:** Na resposta, a ordem interna dos flows também se inverte? [pausa breve] Leiam o diagrama em duas camadas.
+Este diagrama é importante porque mostra onde cada policy executa.
 
-**Explicação principal:** No request, ProxyEndpoint precede TargetEndpoint; na response, ocorre o inverso. Dentro de cada segmento permanece PreFlow, primeiro Conditional Flow compatível e PostFlow. Os Steps seguem sua ordem declarada. Uma falha sai do caminho normal; PostClientFlow opcional roda após o envio.
+Na requisição, passamos primeiro pelo ProxyEndpoint e depois pelo TargetEndpoint. Na resposta, a ordem dos endpoints se inverte: target primeiro, proxy depois.
 
-**Contexto arquitetural:** Uma falha com `continueOnError="false"` abandona o pipeline normal; as FaultRules são avaliadas no endpoint onde ela ocorreu. O PostClientFlow também executa após uma resposta de erro e aceita somente MessageLogging. Ele serve a registro posterior ao envio, inclusive métricas de tempo concluído, e não modifica a resposta já entregue. Nenhum bundle do laboratório o configura. Respostas HTTP do backend e falhas de transporte podem seguir caminhos distintos conforme a configuração do target.
+Mas dentro de cada segmento, a ordem permanece a mesma: PreFlow, primeiro Conditional Flow compatível e PostFlow. Os Steps executam na ordem declarada.
 
-**Demonstração:** Resposta: não. Siga as duas setas do diagrama, a saída lateral de falha e a etapa após o cliente receber a resposta. Destaque a primeira condição compatível; `list-orders` acrescenta contexto técnico apenas ao GET /.
+Se uma policy falha e entra em estado de erro, saímos do fluxo normal para as FaultRules do endpoint de origem. E, depois que a resposta foi enviada, existe o PostClientFlow opcional, voltado a logging.
 
-**Arquivos demonstrados:** `docs/pt-br/architecture.md` e `examples/02-intermediate/apiproxy/proxies/default.xml`.
+Agora que temos esse modelo mental, podemos analisar as decisões do nosso pipeline intermediário.
 
-**Transição:** Com o modelo mental alinhado, vamos questionar decisões do pipeline intermediário.
+**Ação:** Siga as setas de request e response; depois a saída de falha e o PostClientFlow.
+
+**Se perguntarem:** Com continueOnError=false, a falha desvia o fluxo. PostClientFlow aceita somente MessageLogging, inclusive após resposta de erro; não altera a resposta e não está configurado aqui. list-orders só acrescenta contexto técnico ao GET /.
 
 ---
 
@@ -337,19 +311,25 @@ Notas:
 <div class="flow-notes"><span><b>SpikeArrest:</b> 10ps regional, sem Identifier</span><span><b>Quota:</b> 100/min, Identifier = consumer key</span></div>
 
 Notas:
-**Mensagem principal:** API Product e Developer App dão contexto à consumer key; SpikeArrest protege contra rajadas e Quota contabiliza consumo segundo a configuração efetiva.
+**Fala sugerida:**
 
-**Abertura:** Uma chave inválida chega ao SpikeArrest neste pipeline? Duas chaves da mesma aplicação compartilham o mesmo identificador de Quota? Façam uma previsão antes de olharmos o XML.
+Vamos começar com uma pergunta: uma chave inválida chega ao SpikeArrest neste proxy?
 
-**Explicação principal:** Um API Product define quais proxies e recursos a Developer App pode consumir; a app recebe uma consumer key. `VerifyAPIKey` valida a chave apresentada em `x-api-key`, seu estado e o vínculo com o produto e recurso. A chave identifica a aplicação e sua credencial, não autentica o usuário final nem autoriza acesso a um pedido específico. Removemos o header antes do backend. O SpikeArrest declara `10ps` sem Identifier, com `UseEffectiveCount=true`: limita rajadas no proxy com contagem regional e janela deslizante. A Quota declara `100/min`, janela móvel, `Distributed=true` e `Synchronous=true`, particionada pelo `client_id` validado.
+O primeiro controle é o VerifyAPIKey. Para entender a chave, precisamos lembrar a relação entre API Product e Developer App. O produto define os proxies e recursos disponíveis; a aplicação recebe uma consumer key. A policy valida a chave, seu estado e o vínculo com o produto e o recurso. Isso identifica a credencial da aplicação, não o usuário final nem a autorização sobre um pedido.
 
-**Contexto arquitetural:** A verificação vem antes do SpikeArrest; chaves ausentes ou inválidas falham antes dele. Proteger tráfego não autenticado exige controle anterior apropriado, com outro escopo de identificação e risco de bloquear clientes legítimos; não há ordem universal. `UseEffectiveCount=true` coordena contagens entre processadores de uma região, não é promessa de limite global entre regiões. A Quota síncrona prioriza precisão de contagem distribuída, com custo potencial de latência, throughput e falha de processamento; a alternativa assíncrona admite excesso temporário. `client_id` é a consumer key: chaves diferentes, inclusive durante rotação, usam identificadores distintos. O produto de API pode definir escopo e limites por operação; o bundle não o provisiona. `10ps` e `100/min` são valores didáticos, não recomendações de capacidade.
+Depois da validação, removemos o x-api-key antes de encaminhar ao backend. Não precisamos propagar uma credencial que já cumpriu sua função no gateway.
 
-**Demonstração:** A chave inválida não alcança o SpikeArrest. Mostre o PreFlow e o Identifier da Quota: duas chaves têm valores distintos, portanto não compartilham esse identificador; o contador efetivo ainda depende da configuração do produto. Compare proteção antecipada com contabilização de credenciais válidas. Na rotação, a nova chave não herda o uso registrado sob a antiga. Reserve uma pausa curta para justificar a escolha.
+Agora comparem os dois controles de tráfego. O SpikeArrest está configurado para 10 requisições por segundo, sem identificador e com UseEffectiveCount habilitado. Sua função é limitar rajadas, com contagem regional. A Quota está configurada para 100 requisições por minuto, em janela móvel, de forma distribuída e síncrona. Seu identificador é a consumer key validada.
 
-**Arquivos demonstrados:** `examples/02-intermediate/apiproxy/proxies/default.xml`, `verify-api-key.xml`, `remove-api-key.xml`, `quota.xml` e `assign-list-orders-context.xml`.
+Voltando à pergunta inicial: não. Uma chave inválida falha antes de alcançar o SpikeArrest. E duas chaves diferentes têm identificadores de quota diferentes, mesmo durante a rotação de uma credencial.
 
-**Transição:** Além de controlar quem chama e quanto consome, precisamos decidir para onde encaminhar uma chamada sem alterar o contrato público.
+O trade-off está no desenho: proteger tráfego não autenticado pode exigir um controle anterior. A quota síncrona melhora a precisão da contagem, mas pode ter custo de desempenho. Não existe uma ordem universal de policies. Os valores aqui são didáticos.
+
+Além de controlar quem chama e quanto consome, precisamos escolher para onde a chamada vai.
+
+**Ação:** Mostre o PreFlow e o Identifier da Quota. Faça uma pausa breve após a pergunta inicial; destaque a ordem VerifyAPIKey → controles.
+
+**Se perguntarem:** UseEffectiveCount usa janela deslizante e coordena processadores na região, não globalmente. Quota assíncrona pode admitir excesso temporário. O produto externo pode alterar limites e escopo por operação; não é provisionado pelo bundle.
 
 ---
 
@@ -378,19 +358,23 @@ Notas:
 <div class="flow-notes"><span><b>Cache local:</b> TTL 300 s por nó</span><span><b>Rota padrão ≠ failover</b> por falha do backend</span></div>
 
 Notas:
-**Mensagem principal:** A KVM externaliza a seleção do target, mas o cache local pode produzir leituras temporariamente divergentes; rota padrão não é failover por indisponibilidade.
+**Fala sugerida:**
 
-**Abertura:** Se a KVM contiver um valor inesperado, queremos encaminhar ao backend padrão ou sinalizar uma falha? A extensão independente `orders-routing` demonstra a segunda escolha, mantendo o mesmo contrato público.
+Agora queremos escolher um backend sem mudar o contrato público. Neste exemplo independente, a seleção vem de uma KVM do environment.
 
-**Explicação principal:** `get-backend-region` lê `backend-region` da KVM de environment `orders-routing-config` para uma variável privada. `ExpiryTimeInSecs=300` controla o TTL do cache local de cada nó, não a validade da entrada persistida. A configuração é validada antes de enriquecer e rotear: ausente ou fora de `primary | secondary` gera RaiseFault. A RouteRule condicional escolhe `secondary`; `primary-fallback` é a rota padrão sem condição, alcançada apenas após validação. Ela não detecta indisponibilidade do backend nem faz failover.
+A policy get-backend-region lê a chave backend-region e coloca seu valor em uma variável privada. Antes de rotear, validamos o valor. Se ele estiver ausente ou for diferente de primary ou secondary, o proxy gera uma falha. Essa é uma decisão explícita: configuração inválida não deve escolher silenciosamente um destino.
 
-**Contexto arquitetural:** GET de KVM usa cache L1 por chave e nó. Uma alteração administrativa pela UI ou API não invalida os caches: nós podem observar valores diferentes até seus TTLs locais expirarem e um novo GET recarregar. Um PUT por policy atualiza o cache somente do nó que processou a chamada; também não propaga invalidação imediata aos outros. O exemplo só faz GET. Governar alterações exige owner, validação dos valores permitidos, janela de propagação e plano de reversão. A KVM e a entrada precisam existir no environment; entradas são criptografadas e `private.` evita exposição em Debug. Roteamento por configuração escolhe um destino antes da chamada; balanceamento e failover por saúde exigem configuração e critérios próprios, ausentes aqui.
+Quando o valor é secondary, a RouteRule condicional seleciona o segundo target. Para primary, a rota padrão é utilizada, mas somente depois da validação. Apesar do nome primary-fallback, essa rota não é um mecanismo de failover. Se o backend ficar indisponível, não há aqui uma troca automática de destino.
 
-**Demonstração:** Peça previsões para primary, secondary, ausente e inválido. Mostre a RouteRule padrão e pergunte se uma falha do backend faria o proxy trocar de target: não neste bundle. Use o diagrama de consistência na documentação para discutir uma alteração administrativa que dois nós veem em momentos diferentes; não simule execução do Apigee.
+Outro detalhe importante é o cache. ExpiryTimeInSecs está configurado em 300 segundos. Isso controla o cache local de cada nó, não o tempo de vida da entrada na KVM. Uma alteração pela interface ou API não invalida imediatamente todos os caches. Durante a propagação, dois processadores podem usar valores diferentes.
 
-**Arquivos demonstrados:** `examples/02-intermediate/orders-routing/apiproxy/` e `examples/02-intermediate/README.md`.
+Por isso, numa solução real, precisamos definir quem pode alterar essa configuração, como validar os valores e como reverter uma mudança. Roteamento por configuração, balanceamento e failover são problemas diferentes.
 
-**Transição:** Escolher o destino resolve uma parte da integração. No módulo avançado, a pergunta muda: em quem confiamos, que informação encaminhamos e como falhamos quando algo dá errado?
+Já entendemos como escolher o destino. Agora vamos discutir o que torna confiável a informação encaminhada a ele.
+
+**Ação:** Percorra KVM → validação → AssignMessage → RouteRules. Peça previsões para primary, secondary, valor ausente e inválido. Mostre o diagrama de consistência no guia apenas se houver tempo.
+
+**Se perguntarem:** GET usa cache L1 por chave e nó. PUT via policy atualiza somente o cache do nó executor; o exemplo só faz GET. KVM e entrada precisam existir; são criptografadas e private. evita exposição em Debug.
 
 ---
 
@@ -412,19 +396,23 @@ Notas:
 <div class="source-line"><code>examples/03-advanced/</code> · {{github:examples/03-advanced/README.md|Ver implementação e limites}}</div>
 
 Notas:
-**Mensagem principal:** Verificar um JWT estabelece identidade técnica sob condições explícitas; a confiança no contexto e a autorização de domínio exigem decisões adicionais.
+**Fala sugerida:**
 
-**Abertura:** Se o gateway valida o token e envia somente o subject, o que impede uma chamada direta ao backend de forjar esse header?
+Vamos imaginar que o Apigee valide um token e encaminhe somente a identidade do usuário. O que impede alguém de chamar diretamente o backend e inventar esse mesmo header?
 
-**Explicação principal:** `VerifyJWT` usa RS256 e o JWKS da variável `private.orders.jwks` para validar assinatura, issuer e audience. Exige `sub,iss,aud,exp` e verifica a expiração; um token sem essas garantias não deve avançar. Depois o PreFlow remove `Authorization` e o Shared Flow sobrescreve `x-authenticated-subject` com o `sub` validado. JWT é um formato de token; OAuth 2.0 define fluxos de autorização e não exige JWT como formato. Ver um JWT não prova qual fluxo OAuth ocorreu.
+Primeiro, vamos olhar o que o exemplo implementa. VerifyJWT usa RS256 e um JWKS disponível em uma variável privada. Valida assinatura, issuer, audience e expiração, exigindo também sub, iss, aud e exp. Um token que não atende essas condições não deve avançar.
 
-**Contexto arquitetural:** O bundle não provisiona nem atualiza JWKS: disponibilidade, rotação, chave anterior durante transição e resposta a indisponibilidade precisam de operação própria. O header é confiável apenas no caminho que passou pela verificação; o backend fictício pode ser chamado diretamente em uma topologia não protegida. Restrições de rede, autenticação entre serviços e garantia de integridade/proveniência do contexto são recomendações dependentes do threat model, não controles implementados aqui. Mesmo com identidade íntegra, o serviço de domínio precisa autorizar a operação e o acesso à conta, contrato ou pedido; o gateway pode aplicar autorização técnica explicitamente configurada, mas este exemplo não a implementa.
+Depois, removemos o header Authorization. O Shared Flow sobrescreve x-authenticated-subject com o subject extraído do token validado. Assim, encaminhamos somente o contexto necessário ao exemplo. JWT é um formato de token; OAuth 2.0 é um framework de autorização e não exige esse formato. Não podemos inferir o fluxo OAuth apenas por ver um JWT.
 
-**Demonstração:** Siga consumidor → Apigee → backend e a seta pontilhada de bypass. Mostre `verify-jwt.xml`, a remoção do bearer e a atribuição do subject. Separe visualmente o que o bundle faz das recomendações.
+Agora vem a decisão arquitetural. Esse header é confiável somente quando existe garantia de que a chamada passou pelo gateway. Se o backend estiver acessível diretamente, um consumidor pode tentar forjar o header. Restrições de rede, autenticação entre serviços e mecanismos que garantam a proveniência do contexto são opções a avaliar conforme o modelo de ameaças; não estão implementadas neste laboratório.
 
-**Arquivos demonstrados:** `examples/03-advanced/orders-advanced/apiproxy/policies/verify-jwt.xml`, `remove-authorization.xml`, `examples/03-advanced/orders-security-shared/sharedflowbundle/policies/assign-security-context.xml` e `examples/03-advanced/README.md`.
+E mesmo que a identidade seja confiável, o backend ainda precisa decidir se aquela pessoa pode acessar a conta, o contrato ou o pedido. Autenticação não substitui autorização de domínio.
 
-**Transição:** Com a fronteira de identidade clara, podemos examinar o custo do reuso e o que acontece quando cada etapa falha.
+Com isso em mente, vamos analisar o reuso do Shared Flow e o tratamento de falhas.
+
+**Ação:** Siga consumidor → Apigee → backend e a seta de bypass. Aponte verify-jwt.xml, remoção de Authorization e atribuição do subject.
+
+**Se perguntarem:** O JWKS é uma dependência externa. O bundle não provisiona chaves nem implementa rotação, disponibilidade ou resposta a falhas de JWKS; o Shared Flow deve estar implantado no environment.
 
 ---
 
@@ -450,19 +438,23 @@ Notas:
 <div class="source-line"><code>examples/03-advanced/</code> · {{github:docs/pt-br/http-scenarios.md|Ver contrato de erros}}</div>
 
 Notas:
-**Mensagem principal:** Shared Flow reduz duplicação quando o contrato é estável; FaultRules e respostas HTTP do backend têm caminhos e semânticas distintos.
+**Fala sugerida:**
 
-**Abertura:** Uma alteração de Shared Flow pode atingir quantos proxies? E um backend que responde 404 percorre o mesmo caminho de uma falha de conexão?
+Neste exemplo, o Shared Flow faz uma coisa simples: propaga o subject validado. Reutilizar comportamento transversal evita duplicação, mas cria dependência entre proxies. Uma mudança compartilhada pode afetar vários consumidores, por isso precisamos de um contrato de variáveis estável, compatibilidade, responsável, testes e estratégia de rollback.
 
-**Explicação principal:** O Shared Flow daqui só propaga o subject. Reuso agrega valor em comportamento transversal estável, mas introduz acoplamento ao contrato de variáveis, compatibilidade, ordem de implantação e versão. Um owner precisa coordenar testes e rollback dos consumidores: uma mudança compartilhada amplia o blast radius. Na falha, o pipeline normal para e o endpoint de origem avalia sua FaultRule: no ProxyEndpoint, de baixo para cima; no TargetEndpoint, de cima para baixo. Executa a primeira condição externa verdadeira. A DefaultFaultRule executa se nenhuma FaultRule for selecionada. Se uma regra for selecionada, mas nenhum Step executar, o Apigee retorna seu erro padrão. `AlwaysEnforce=true` também executaria a DefaultFaultRule após outra regra, exceto se ela invocar RaiseFault. O bundle não usa AlwaysEnforce.
+Agora vamos separar três situações: falha de policy, falha no target e resposta HTTP do backend. Quando o fluxo entra em erro, o endpoint de origem avalia suas FaultRules. No ProxyEndpoint, a avaliação vai de baixo para cima; no TargetEndpoint, de cima para baixo. A primeira condição externa verdadeira seleciona a regra. Se nenhuma for selecionada, entra a DefaultFaultRule.
 
-**Contexto arquitetural:** `JWT.failed` envia todo erro de policy JWT a 401, inclusive possíveis problemas de JWKS. É uma simplificação didática que pode mascarar indisponibilidade operacional; 401 deveria desafiar o cliente com `WWW-Authenticate`, ausente no XML. 403 seria recusa de autorização com identidade válida; 429 indica limite de tráfego no intermediário; 500, falha local do proxy. O target usa uma DefaultFaultRule genérica de 502 para erros não tratados, não exclusivamente conexão. Em um contrato de produção, 503 pode representar indisponibilidade temporária, inclusive de dependência de chaves, e 504 um timeout upstream; este exemplo não os distingue. Como `success.codes` inclui 4xx/5xx, uma resposta HTTP do backend permanece no response flow, preserva status e tem corpo sanitizado. Escolher códigos exige classificação, observabilidade e teste em runtime.
+No laboratório, JWT.failed é tratado como 401. É uma simplificação: um problema operacional no JWKS também pode cair nesse grupo. No target, a regra padrão trata falhas não mapeadas como 502.
 
-**Demonstração:** Compare `proxies/default.xml`, `targets/default.xml` e a matriz HTTP. O mapa resume os ramos didáticos do laboratório; a DefaultFaultRule pode abranger outras falhas do endpoint. O diagrama completo permanece no README avançado.
+E se o backend responder 404? Neste bundle, success.codes inclui respostas 4xx e 5xx. Elas permanecem no fluxo de resposta, preservando o status, mas com o corpo sanitizado. Uma resposta HTTP do backend não é a mesma coisa que uma falha de conexão.
 
-**Arquivos demonstrados:** `examples/03-advanced/orders-advanced/apiproxy/proxies/default.xml`, `targets/default.xml`, `examples/03-advanced/orders-security-shared/sharedflowbundle/` e `docs/pt-br/http-scenarios.md`.
+Em produção, precisaríamos classificar melhor os casos. Uma identidade válida sem permissão aponta para 403; limite de tráfego para 429; falha local para 500; indisponibilidade temporária pode ser 503 e timeout upstream, 504. A escolha exige contrato, observabilidade e testes de runtime.
 
-**Transição:** O desenho pode estar correto no repositório e ainda falhar na entrega. Shared Flow, KVM, proxy e environment precisam chegar ao lugar certo, na ordem certa.
+Agora vamos ver como levar essa configuração ao ambiente certo, na ordem certa.
+
+**Ação:** Aponte o XML das FaultRules e a matriz HTTP. Compare JWT.failed, falha de conexão e resposta 404 do backend.
+
+**Se perguntarem:** Se uma FaultRule é selecionada mas nenhum Step executa, retorna o erro padrão do Apigee. AlwaysEnforce=true permite executar DefaultFaultRule mesmo após outra regra, salvo RaiseFault; não é usado aqui. O 401 não configura WWW-Authenticate. O 502 padrão não se limita a falhas de conexão.
 
 ---
 
@@ -483,19 +475,23 @@ Notas:
 <div class="source-line"><code>docs/pt-br/deployment-lifecycle.md</code> · {{github:docs/pt-br/deployment-lifecycle.md|Ver ciclo completo}}</div>
 
 Notas:
-**Mensagem principal:** O bundle versionado é um artefato; Terraform pode importar sua revisão e implantá-la por environment sem misturar todas as responsabilidades.
+**Fala sugerida:**
 
-**Abertura:** Uma alteração de Shared Flow pode afetar vários proxies. Como promover revisões e testar dependências sem transformar o deploy em tentativa e erro?
+Tudo o que vimos até aqui pode ser versionado e entregue por um pipeline.
 
-**Explicação principal:** O pipeline parte de um bundle que já pode ser revisado e validado. Ele gera um ZIP determinístico, registra hash e versão, usa `google_apigee_api` para importar a configuração e `google_apigee_api_deployment` para associar a revisão a um environment. A implantação não termina no momento em que o recurso é criado. Precisamos aguardar, com timeout, a revisão chegar a `READY` antes dos testes. Módulos reutilizáveis podem reduzir repetição, desde que não escondam entradas e dependências importantes.
+Com o Terraform, podemos importar o bundle do proxy e implantar uma revisão em determinado ambiente.
 
-**Contexto arquitetural:** Shared Flow, KVM e environment criam relações de ordem. Como o deployment é eventualmente consistente, o readiness check consulta a revisão específica, avança em `READY`, falha em `ERROR` e encerra ao atingir o limite. Só depois entram Debug e testes de runtime em ambiente não produtivo. O estado remoto também é parte da arquitetura: requer criptografia, mínimo privilégio, locking, recuperação e cuidado com outputs. Este laboratório descreve o ciclo, mas não inclui credenciais, interfaces privadas, backend de estado ou Terraform executável.
+Precisamos respeitar a ordem das dependências, como Shared Flows e KVMs.
 
-**Demonstração:** Use o diagrama para destacar revisão, dependências, readiness e testes; não abra HCL. O laboratório não cria recursos nem executa Terraform.
+Outro cuidado importante: **implantar não significa estar pronto para receber tráfego.**
 
-**Arquivos demonstrados:** `docs/pt-br/deployment-lifecycle.md` e `docs/en/deployment-lifecycle.md`.
+Precisamos verificar se a revisão está disponível antes de iniciar os testes.
 
-**Transição:** Depois de percorrer runtime e entrega, podemos condensar o raciocínio em perguntas úteis para uma revisão arquitetural.
+O Terraform ajuda a tornar esse processo mais previsível, padronizado e reproduzível.
+
+**Ação:** Percorra o diagrama de implantação, sem abrir código HCL.
+
+**Se perguntarem:** A implantação é eventualmente consistente. O laboratório apresenta o processo conceitualmente, sem provisionar infraestrutura.
 
 ---
 
@@ -515,19 +511,23 @@ Notas:
 <div class="source-line"><code>docs/pt-br/architecture.md</code> · {{github:docs/pt-br/architecture.md|Ver critérios operacionais}}</div>
 
 Notas:
-**Mensagem principal:** Observabilidade e governança conectam a revisão do proxy à operação; nenhuma métrica é coletada neste laboratório.
+**Fala sugerida:**
 
-**Abertura:** Depois do deploy, como saber se uma falha vem da policy, da conexão com o target ou de uma resposta HTTP do backend? Que sinal acionaria o responsável pela API?
+Depois que uma API entra em produção, precisamos entender como ela está se comportando.
 
-**Explicação principal:** Em um ambiente Apigee real, acompanhe volume, latência e códigos de falha por proxy e operação. Separe falhas geradas no proxy, erros de conexão com o target e respostas HTTP do backend, pois exigem ações diferentes. Defina limiares, responsável e runbook antes de promover uma revisão; acompanhe a implantação e compare com a linha de base. Aqui não existe runtime, dashboard, alerta nem SLO medido. Nossos testes comprovam apenas propriedades estáticas e a renderização da apresentação.
+Podemos começar observando três indicadores: **volume de requisições, latência e erros.**
 
-**Contexto arquitetural:** API Monitoring oferece sinais de tráfego, latência e falhas; a latência observada pelo Apigee não cobre todos os saltos anteriores ao runtime. Um 401 de `JWT.failed` neste exemplo também pode encobrir falha de JWKS, então somente o status HTTP não localiza a causa. Correlacione códigos de falha, revisão implantada e identificador de requisição com telemetria do backend, aplicando minimização de dados e controle de acesso. Guardrails de PR continuam necessários: segurança falha fechada, contratos separados, Shared Flow com owner e testes proporcionais ao risco. Alertas, SLOs, retenção e procedimento de rollback são decisões da organização; não estão implementados aqui.
+Quando ocorre uma falha, precisamos identificar se ela aconteceu em uma policy, na comunicação com o target ou no próprio backend.
 
-**Demonstração:** Aponte três linhas do guia de cenários HTTP e peça a origem provável de cada falha. Consulte `docs/pt-br/architecture.md` para critérios operacionais e `docs/pt-br/validation.md` para limites da evidência local.
+Cada situação exige uma investigação diferente.
 
-**Arquivos demonstrados:** `docs/pt-br/architecture.md` e `docs/pt-br/validation.md`.
+A governança complementa esse trabalho. Precisamos definir quem é responsável pela API, quando gerar alertas e como agir diante de uma falha.
 
-**Transição:** Vamos aplicar esses critérios aos três bundles e distinguir previsão de evidência observada.
+Não basta publicar uma API. Precisamos garantir que ela possa ser monitorada, mantida e evoluída com segurança.
+
+**Ação:** Aponte os indicadores e critérios de governança apresentados no slide.
+
+**Se perguntarem:** O laboratório não possui monitoramento real, dashboards, alertas ou SLOs configurados. Esses elementos fazem parte de uma estratégia de produção.
 
 ---
 
@@ -556,19 +556,21 @@ python scripts/validate_bundles.py
 </div>
 
 Notas:
-**Mensagem principal:** O roteiro offline relaciona requisições HTTP, policies e resultados condicionais sem simular o Apigee.
+**Fala sugerida:**
 
-**Abertura:** Vamos fazer o caminho inverso da teoria e consolidar com três previsões: qual destino é selecionado, qual controle não é alcançado e qual categoria de falha deve ser tratada.
+Vamos colocar em prática alguns dos conceitos que vimos.
 
-**Explicação principal:** No básico, procuramos o `BasePath` e a RouteRule que levam ao backend fictício. No intermediário, uma chave inválida provoca a falha padrão de `VerifyAPIKey`; com uma chave válida, `SpikeArrest` e `Quota` passam a participar do caminho e podem produzir 429. No avançado, a FaultRule transforma `JWT.failed` em 401, enquanto uma falha de conexão com o target resulta em 502. O demonstrador offline apenas lê essas configurações. Ele não envia requisições HTTP.
+**No exemplo básico**, conseguimos identificar o caminho público da API e o backend para o qual a requisição será encaminhada.
 
-**Contexto arquitetural:** Aqui é importante separar evidência de expectativa. Os XMLs permitem explicar o resultado configurado, mas o comportamento observado depende do runtime e de recursos externos. Não mostramos HTTP 200 porque o backend é fictício. O demonstrador não emula o Apigee, e o validador confirma somente XML e referências locais.
+**No intermediário**, acrescentamos a validação da API Key e os controles de tráfego, com SpikeArrest e Quota.
 
-**Demonstração:** Deixe abertos docs/pt-br/http-scenarios.md e os ProxyEndpoints. Use 30 segundos para BasePath e RouteRule; 75 segundos para a chave inválida, quota por chave e 429 condicionais; 90 segundos para JWT.failed → 401, target sem resposta → 502 e backend 404 sanitizado. Use os 45 segundos finais para os dois comandos. Peça previsões antes de revelar o comportamento configurado. Se o terminal atrasar, use o guia de cenários já aberto. Não execute curl para .invalid.
+**No avançado**, trabalhamos com JWT, Shared Flows e tratamento de falhas.
 
-**Arquivos demonstrados:** `docs/pt-br/http-scenarios.md`, `scripts/demo_http_scenarios.py`, `scripts/validate_bundles.py`, `examples/01-basic/`, `examples/02-intermediate/` e `examples/03-advanced/`.
+Vamos executar o demonstrador e o validador para entender o comportamento esperado dessas configurações.
 
-**Transição:** Depois de seguir a mesma ideia do contrato até a falha, podemos voltar à pergunta da abertura: onde a intenção arquitetural aparece de verdade?
+Lembrando que estamos analisando os XMLs, e não executando requisições em um ambiente real do Apigee.
+
+**Ação:** Antes da sessão: abra `docs/pt-br/http-scenarios.md` e os ProxyEndpoints. Durante: 30 s para o básico (BasePath e RouteRule); 75 s para o intermediário (VerifyAPIKey, SpikeArrest e Quota); 90 s para o avançado (JWT, Shared Flow e tratamento de falhas); 45 s para a validação. Execute `python scripts/demo_http_scenarios.py` e `python scripts/validate_bundles.py`. Se o terminal atrasar, use o guia. Não execute curl para .invalid.
 
 ---
 
@@ -592,17 +594,17 @@ Notas:
 </div>
 
 Notas:
-**Mensagem principal:** Apigee torna a fronteira programável; qualidade vem da intenção explícita, das dependências visíveis e da validação proporcional ao risco.
+**Fala sugerida:**
 
-**Abertura:** No começo, eu perguntei onde enxergamos a intenção de uma API bem gerenciada. Para concluir, pensem em um proxy que vocês mantêm hoje: qual decisão de pipeline, segurança ou tratamento de falha merece ser revisitada?
+O que eu gostaria que vocês levassem desta apresentação é que o Apigee vai muito além de simplesmente encaminhar requisições.
 
-**Explicação principal:** Vimos essa intenção na ordem dos flows, na posição e no escopo dos controles e nos riscos de confiança, reuso e falhas. Tornar essas escolhas explícitas permite revisá-las e discordar delas com evidência. Cada pessoa deve conseguir apontar uma decisão concreta no próprio contexto. Os exemplos são configuração declarativa e evidência estática, não garantia de comportamento produtivo.
+Ele nos permite tomar decisões sobre segurança, controle de tráfego, integração e governança.
 
-**Contexto arquitetural:** Em uma implantação real, o próximo passo seria levar as hipóteses para um ambiente de teste: exercitar sucesso e falha, medir limites e definir operação de chaves, logs e rollout. Talvez essa seja a reflexão mais útil para levar daqui: uma boa arquitetura não é a que esconde a complexidade, mas a que torna suas decisões e limites compreensíveis para quem precisa operá-la. [pausa]
+Mas a qualidade da arquitetura depende de como utilizamos esses recursos.
 
-**Arquivos demonstrados:** `README.md`, `docs/pt-br/` e `examples/`.
+Para mim, uma boa arquitetura não é aquela que esconde a complexidade, mas aquela que torna suas decisões compreensíveis para quem precisa mantê-la e evoluí-la.
 
-**Transição:** Obrigado por acompanharem esse percurso. Agora quero ouvir as perguntas e os cenários de vocês.
+**Ação:** Faça uma breve pausa antes de avançar para o slide de perguntas.
 
 ---
 
@@ -616,14 +618,8 @@ Notas:
 </div>
 
 Notas:
-**Mensagem principal:** O tempo de perguntas começa agora e não faz parte dos 28 minutos de exposição.
+**Fala sugerida:**
 
-**Abertura:** Obrigado! Agora quero ouvir as perguntas e, se fizer sentido, os cenários que vocês encontram no dia a dia.
+Obrigado! Agora quero ouvir as perguntas e os cenários que vocês encontram no dia a dia.
 
-**Explicação principal:** Se precisarmos de um ponto de partida, algumas perguntas costumam abrir boas discussões: quando usar API key ou JWT? Onde posicionar uma policy? Como versionar Shared Flows? Qual é a diferença prática entre `SpikeArrest` e `Quota`? E o que só pode ser validado dentro do Apigee?
-
-**Contexto arquitetural:** Ao responder, separe o que o laboratório comprova daquilo que depende de topologia, licenciamento, volume, threat model ou processos da organização. Quando faltar contexto, explicite a hipótese. Isso preserva a precisão sem transformar o exemplo em receita universal.
-
-**Arquivos demonstrados:** `README.md` e o repositório público indicado na tela.
-
-**Transição:** Ao encerrar, agradeça e indique o repositório para quem quiser reproduzir o percurso ou continuar a discussão.
+**Se perguntarem:** Se a conversa precisar de um ponto de partida: API key versus JWT, posição de policies, versionamento de Shared Flows, SpikeArrest versus Quota ou validação no runtime. Explicite hipóteses quando faltar contexto. Ao encerrar, agradeça e indique o repositório projetado. Perguntas ficam fora dos 28 minutos.

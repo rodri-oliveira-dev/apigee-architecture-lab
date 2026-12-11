@@ -3,6 +3,7 @@ import { copyFileSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSyn
 import { dirname, join, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { fetchPortraitWithRetry } from "./fetch-portrait.mjs";
+import { patchSpeakerView } from "./patch-speaker-view.mjs";
 
 const presentationRoot = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const repositoryRoot = resolve(presentationRoot, "..");
@@ -106,7 +107,9 @@ copyFileSync(join(revealRoot, "dist", "reveal.css"), join(outputRoot, "vendor", 
 copyFileSync(join(revealRoot, "dist", "plugin", "markdown.js"), join(outputRoot, "vendor", "reveal", "markdown.js"));
 copyFileSync(join(revealRoot, "dist", "plugin", "highlight.js"), join(outputRoot, "vendor", "reveal", "highlight.js"));
 copyFileSync(join(revealRoot, "dist", "plugin", "highlight", "monokai.css"), join(outputRoot, "vendor", "reveal", "monokai.css"));
-copyFileSync(join(revealRoot, "dist", "plugin", "notes.js"), join(outputRoot, "vendor", "reveal", "notes.js"));
+const revealVersion = JSON.parse(readUtf8(join(revealRoot, "package.json"))).version;
+const notesBundle = readUtf8(join(revealRoot, "dist", "plugin", "notes.js"));
+writeFileSync(join(outputRoot, "vendor", "reveal", "notes.js"), patchSpeakerView(notesBundle, revealVersion), "utf8");
 
 // Incorporar a foto pública no pacote: navegador não depende de conexão ao portfólio.
 const response = await fetchPortraitWithRetry(portraitSource);
