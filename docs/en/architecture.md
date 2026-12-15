@@ -38,7 +38,7 @@ On the request path, execution crosses the ProxyEndpoint and TargetEndpoint befo
 
 A fault that puts the proxy in an error state, such as a policy with `continueOnError="false"`, leaves the normal pipeline and invokes FaultRules at the endpoint where it occurred. With `continueOnError="true"`, a policy failure may remain in the normal flow and needs explicit handling. Backend HTTP responses and transport faults also depend on `success.codes` and TargetEndpoint configuration; they are not the same event.
 
-After the response is sent to the consumer, the optional ProxyEndpoint **PostClientFlow** can execute `MessageLogging`, including after an error response. Only that policy can be attached to PostClientFlow. It can record data available only after delivery, such as the final transmission timestamp; it cannot alter the delivered response. The lab bundles do not configure PostClientFlow.
+After the response is sent to the consumer, the optional ProxyEndpoint **PostClientFlow** can execute `MessageLogging`, including after an error response. It can record data available only after delivery, such as the final transmission timestamp; it cannot alter the delivered response. The lab bundles do not configure PostClientFlow.
 
 ```mermaid
 flowchart TB

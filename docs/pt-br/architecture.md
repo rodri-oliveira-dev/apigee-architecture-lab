@@ -38,7 +38,7 @@ No request, o fluxo atravessa ProxyEndpoint e TargetEndpoint antes do backend. N
 
 Uma falha que coloca o proxy em estado de erro, como uma policy com `continueOnError="false"`, interrompe o pipeline normal e aciona o tratamento por FaultRules no endpoint onde ocorreu. Com `continueOnError="true"`, a falha de uma policy pode permanecer no flow normal e requer tratamento explícito. Respostas HTTP do backend e falhas de transporte dependem também de `success.codes` e da configuração do TargetEndpoint; não devem ser tratadas como o mesmo evento.
 
-Depois de enviar a resposta ao consumidor, o **PostClientFlow** opcional do ProxyEndpoint pode executar `MessageLogging`, inclusive após uma resposta de erro. Apenas essa policy pode ser anexada ao PostClientFlow. É útil para registrar dados conhecidos somente depois do envio, como o instante final da transmissão; não altera a resposta já entregue. Os bundles deste laboratório não configuram PostClientFlow.
+Depois de enviar a resposta ao consumidor, o **PostClientFlow** opcional do ProxyEndpoint pode executar `MessageLogging`, inclusive após uma resposta de erro. É útil para registrar dados conhecidos somente depois do envio, como o instante final da transmissão; não altera a resposta já entregue. Os bundles deste laboratório não configuram PostClientFlow.
 
 ```mermaid
 flowchart TB

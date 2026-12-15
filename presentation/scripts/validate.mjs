@@ -91,14 +91,14 @@ for (const label of ["Fala sugerida"]) {
 }
 const timings = [...slides.matchAll(/data-timing="(\d+)"/g)].map((match) => Number(match[1]));
 if (timings.length !== slideCount) failures.push("cada slide deve possuir data-timing");
-if (timings.slice(0, -1).reduce((total, value) => total + value, 0) !== 1680) failures.push("a exposição deve totalizar 1680 segundos");
+if (timings.slice(0, -1).reduce((total, value) => total + value, 0) !== 1080) failures.push("a exposição deve totalizar 1080 segundos");
 if (timings.at(-1) !== 0) failures.push("o slide de perguntas deve ficar fora do tempo de exposição");
 if (timings[1] < 20 || timings[1] > 30) failures.push("agenda deve durar de 20 a 30 segundos");
 if (/\{\{(?:xml|mermaid|github):/.test(slides)) failures.push("diretivas de geração não resolvidas");
 if (!slides.includes('class="language-xml"')) failures.push("nenhum trecho XML com destaque de sintaxe");
 if (!theme.includes(".reveal-viewport")) failures.push("tema não sobrescreve o viewport padrão do Reveal.js");
 if (!index.includes('slideNumber: "c/t"')) failures.push("numeração de slides não configurada");
-if (!index.includes("totalTime: 1680")) failures.push("tempo total do Reveal.js deve ser 1680 segundos");
+if (!index.includes("totalTime: 1080")) failures.push("tempo total do Reveal.js deve ser 1080 segundos");
 if (!index.includes('data-separator-notes="^Notas?:"') || !index.includes("RevealNotes")) {
   failures.push("Speaker View e separador de notas não estão configurados");
 }

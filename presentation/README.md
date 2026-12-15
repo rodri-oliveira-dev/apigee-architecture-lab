@@ -1,6 +1,10 @@
 # Apresentação técnica — Google Cloud Apigee
 
-Apresentação em português brasileiro, com 18 slides e 28 minutos de exposição, seguidos por perguntas, voltada a profissionais que já trabalham com Apigee. Fundamentos, policies e roteamento, segurança, operação, demonstração e conclusão recebem, respectivamente, 5, 6, 6, 5, 4 e 2 minutos. O slide 16 utiliza [cenários HTTP hipotéticos](../docs/pt-br/http-scenarios.md) e um demonstrador offline que lê os XMLs sem enviar requisições. Usa o Reveal.js oficial e os plugins nativos Markdown, Highlight e Notes. Trechos XML e diagramas são gerados a partir dos exemplos e da documentação do repositório.
+A apresentação tem 18 slides em português brasileiro para profissionais que já trabalham com Apigee. Reserve de 15 a 20 minutos e deixe as perguntas abertas para o final. O cronômetro usa 18 minutos como referência, incluindo pausas e leitura de diagramas.
+
+Para apresentar, abra a [versão publicada](https://rodrioliveira.com/apigee-architecture-lab/) e pressione `S` para ver as notas. O slide 16 compara cinco [cenários HTTP](../docs/pt-br/http-scenarios.md) sem sair da apresentação. Os resultados representam previsões da configuração. A apresentação dispensa terminal, instalação local e acesso ao Apigee.
+
+Os requisitos abaixo se aplicam ao desenvolvimento local. O projeto usa Reveal.js e os plugins Markdown, Highlight e Notes. O build extrai o XML e os diagramas dos exemplos e da documentação.
 
 ## Pré-requisitos
 
