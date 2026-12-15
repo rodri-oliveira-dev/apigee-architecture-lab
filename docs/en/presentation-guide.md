@@ -1,6 +1,6 @@
-# Presentation guide — 28 minutes + questions
+# Presentation guide — 15–20 minutes + questions
 
-The executable Brazilian Portuguese deck under [`presentation/`](../../presentation/README.md) has 18 slides for developers and architects who already work with Apigee. The planned talk takes 28 minutes; Q&A starts on the final slide and is not part of that duration.
+The [published presentation](https://rodrioliveira.com/apigee-architecture-lab/) has 18 slides in Brazilian Portuguese for developers and architects who already use Apigee. The speaker timer allows 18 minutes for the talk. Q&A starts on the final slide and falls outside that time.
 
 ## Sources of truth
 
@@ -18,7 +18,7 @@ This is a technical deep dive, not a beginner course. Participants should be abl
 
 ## Sequence
 
-Opening, agenda and fundamentals (slides 1–9): 5 min; policies, traffic and routing (10–11): 6 min; security, reuse and faults (12–13): 6 min; deployment, observability and guardrails (14–15): 5 min; demonstration (16): 4 min; conclusion (17): 2 min. Open Q&A remains outside the talk. Each slot includes essential speech, transitions and brief pauses; architectural context in the notes is optional.
+Allow 5 minutes for the introduction and fundamentals, 3 for traffic and routing, 3 for trust and faults, 3 for deployment and operations, 2 minutes 30 seconds for the scenarios and 1 minute 30 seconds for the conclusion. These estimates include pauses to read the XML excerpts and diagrams.
 
 1. Google Cloud Apigee
 2. What we will explore
@@ -26,24 +26,24 @@ Opening, agenda and fundamentals (slides 1–9): 5 min; policies, traffic and ro
 4. The API problem
 5. Control Plane and Runtime Plane
 6. Overall architecture and responsibility boundaries
-7. Anatomy of an API Proxy in Apigee
-8. How an Apigee proxy's XML files relate
+7. Anatomy of an Apigee proxy
+8. How does the route find its target?
 9. Apigee Flow execution lifecycle
-10. Policies and traffic control
+10. Order of traffic controls
 11. KVM and multiple TargetEndpoints
 12. Identity and trust boundaries
 13. Reuse and fault handling
 14. Terraform deployment lifecycle
 15. Observe, respond and govern
-16. Repository demonstration
+16. Five HTTP scenarios
 17. A well-managed API makes decisions explicit
 18. Questions
 
-The opening timings are 40 s for the cover, 25 s for the agenda, 30 s for the speaker, 25 s for the problem, 35 s each for planes and responsibilities, 25 s each for bundle anatomy and XML relationships, and 60 s for execution. These total 5 minutes. The intermediate and advanced pairs receive 3 minutes per slide; deployment and operations receive 5 minutes together. The full talk remains 28 minutes.
+The opening timings are 40 s for the cover, 25 s for the agenda, 30 s for the speaker, 25 s for the problem, 35 s each for planes and responsibilities, 25 s each for bundle anatomy and XML relationships, and 60 s for execution. These total 5 minutes. Allow 90 seconds each for slides 10–15, 150 seconds for slide 16 and 90 seconds for slide 17.
 
 ## Narrative arc
 
-The presentation follows a fictitious orders API and uses one question as its narrative thread: where does the intent of a well-managed API become visible? It starts with growing complexity, separates gateway execution from API Management, opens the bundle, and follows execution through security, routing, faults, and deployment. The demonstration reconstructs that path from hypothetical requests. The conclusion returns to the opening question and proposes that visible decisions and limits make architecture reviewable and operable.
+Can a partner with a valid API key read any order? Slide 6 explains why the backend authorizes access to each order. The examples show how the gateway controls access, selects a target and handles faults. Slide 16 compares five expected outcomes. The conclusion returns to the opening question and invites the team to review a call to a proxy they maintain.
 
 The notes separate ready-to-speak narration (**Fala sugerida**) from stage directions (**Ação**) and optional technical depth (**Se perguntarem**). Read only the suggested speech; transitions are built into it.
 
@@ -53,7 +53,7 @@ The notes separate ready-to-speak narration (**Fala sugerida**) from stage direc
 - The Control Plane configures revisions, environments, and products; the Runtime Plane processes API traffic. This conceptual distinction does not prescribe a physical topology, and deployments must propagate to runtime.
 - The consumer presents a call and credential; an identity provider issues identity when applicable; the gateway applies cross-cutting controls; the backend owns orders state, business rules, and domain authorization. This is contextual guidance.
 - Inside each request or response segment, execution remains `PreFlow → first matching Conditional Flow → PostFlow`; Steps follow declaration order.
-- Error state leaves the normal pipeline and uses FaultRules at the originating endpoint. The optional PostClientFlow runs after response delivery, including faults, and accepts only MessageLogging; the lab does not configure it.
+- Error state leaves the normal pipeline and uses FaultRules at the originating endpoint. The optional PostClientFlow runs after response delivery, including faults, and can run MessageLogging. The lab does not configure it.
 - The tree is a traditional Apigee XML bundle, not a universal gateway layout. `manifests/` is not a documented standard directory, and XML is not the platform's only authoring experience.
 - The intermediate `list-orders` flow runs one AssignMessage to add technical context; it executes no business logic.
 - An API Product defines proxy/resources, a Developer App receives a consumer key, and VerifyAPIKey checks their association and status. The key is an application credential, not end-user identity or domain authorization.
@@ -75,7 +75,9 @@ Ask whether an invalid key reaches SpikeArrest, whether two keys share a quota, 
 
 ## Rehearsal and Speaker View
 
-Start the deck and press `S`. Every slide has its own suggested speech and, when needed, stage directions and optional technical support. The browser must allow pop-ups for Speaker View. Reveal.js keeps those notes out of the projected slide.
+Open the published deck and press `S`. Allow pop-ups for Speaker View. Share only the slides window and read the suggested speech. The actions and technical details are optional cues.
+
+Slide 16 requires no terminal, local scripts or live requests. Compare the invalid key with a traffic violation and then contrast the two 401 cases. Ask whether the backend responded before explaining the last two rows. A connection failure can produce a 502, while a backend 404 retains its status. The [HTTP scenarios guide](../pt-br/http-scenarios.md) lists the assumptions behind each prediction.
 
 ## Official references
 

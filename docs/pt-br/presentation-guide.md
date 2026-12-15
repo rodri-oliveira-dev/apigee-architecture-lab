@@ -1,6 +1,6 @@
-# Guia da apresentação — 28 minutos + perguntas
+# Guia da apresentação — 15 a 20 minutos + perguntas
 
-A apresentação executável em [`presentation/`](../../presentation/README.md) tem 18 slides e atende desenvolvedores e arquitetos que já trabalham com Apigee. A exposição planejada soma 28 minutos; perguntas começam somente no último slide e ficam fora desse tempo.
+A [apresentação publicada](https://rodrioliveira.com/apigee-architecture-lab/) tem 18 slides para desenvolvedores e arquitetos que já usam Apigee. O cronômetro reserva 18 minutos para a exposição. As perguntas abertas começam no último slide e ficam fora desse tempo.
 
 ## Fonte de verdade
 
@@ -18,7 +18,7 @@ Sessão de aprofundamento, não treinamento inicial. Ao final, o participante de
 
 ## Progressão e tempo
 
-Abertura, agenda e fundamentos (slides 1–9): 5 min; policies, tráfego e roteamento (10–11): 6 min; segurança, reuso e falhas (12–13): 6 min; implantação, observabilidade e guardrails (14–15): 5 min; demonstração (16): 4 min; conclusão (17): 2 min. Perguntas abertas permanecem no final. Cada janela inclui fala essencial, transição e pausas breves; as notas de contexto são opcionais.
+O roteiro reserva 5 minutos para a abertura e os fundamentos, 3 para tráfego e roteamento, 3 para confiança e falhas, 3 para implantação e operação, 2 min 30 s para os cenários e 1 min 30 s para concluir. Esses tempos incluem pausas para a equipe ler os trechos de XML e interpretar os diagramas.
 
 | # | Slide | Tempo |
 |---:|---|---:|
@@ -28,22 +28,22 @@ Abertura, agenda e fundamentos (slides 1–9): 5 min; policies, tráfego e rotea
 | 4 | APIs crescem. A complexidade também. | 25 s |
 | 5 | Control Plane e Runtime Plane | 35 s |
 | 6 | Uma fronteira entre consumidor e backend | 35 s |
-| 7 | Anatomia de um API Proxy no Apigee | 25 s |
-| 8 | Como os XMLs de um proxy Apigee se relacionam | 25 s |
+| 7 | Anatomia de um proxy Apigee | 25 s |
+| 8 | Como a rota encontra o destino? | 25 s |
 | 9 | Ciclo de execução dos Flows no Apigee | 1 min |
-| 10 | Autenticar, minimizar e contabilizar | 3 min |
-| 11 | KVM e múltiplos TargetEndpoints | 3 min |
-| 12 | Identidade e fronteiras de confiança | 3 min |
-| 13 | Reuso e tratamento de falhas | 3 min |
-| 14 | Terraform no ciclo de implantação | 1 min 50 s |
-| 15 | Observar, responder e governar | 3 min 10 s |
-| 16 | Demonstração: siga a evolução | 4 min |
-| 17 | Uma API bem gerenciada torna decisões explícitas. | 2 min |
-| 18 | Perguntas? | fora da exposição |
+| 10 | A ordem dos controles de tráfego | 1 min 30 s |
+| 11 | KVM e múltiplos TargetEndpoints | 1 min 30 s |
+| 12 | Identidade e fronteiras de confiança | 1 min 30 s |
+| 13 | Reuso e tratamento de falhas | 1 min 30 s |
+| 14 | Terraform no ciclo de implantação | 1 min 30 s |
+| 15 | Observar, responder e governar | 1 min 30 s |
+| 16 | Cenários práticos de execução | 2 min 30 s |
+| 17 | Uma API bem gerenciada torna decisões explícitas. | 1 min 30 s |
+| 18 | Perguntas? | fora do tempo de exposição |
 
 ## Arco narrativo
 
-A apresentação acompanha uma API fictícia de pedidos e usa uma pergunta como fio condutor: onde a intenção de uma API bem gerenciada aparece de verdade? A agenda de 25 segundos antecipa o percurso. Ele parte do crescimento da complexidade, separa os planos de configuração e execução, abre o bundle e segue a execução até segurança, roteamento, falhas e implantação. A demonstração recompõe esse caminho a partir de requisições hipotéticas. O encerramento retorna à pergunta inicial e propõe que decisões e limites visíveis tornam a arquitetura revisável e operável.
+Um parceiro com uma chave válida pode consultar qualquer pedido? O slide 6 situa a autorização do pedido no backend. Os exemplos mostram como o gateway controla o acesso à API, escolhe um destino e trata falhas. O slide 16 compara os resultados previstos em cinco situações. A conclusão recupera a pergunta inicial e convida o time a revisar uma chamada de um proxy que mantém.
 
 As notas separam a fala pronta para ser dita (**Fala sugerida**) das instruções de palco (**Ação**) e do aprofundamento opcional (**Se perguntarem**). Leia apenas a fala sugerida; a transição para o próximo slide já faz parte do texto.
 
@@ -53,7 +53,7 @@ As notas separam a fala pronta para ser dita (**Fala sugerida**) das instruçõe
 - Control Plane configura revisões, ambientes e produtos; Runtime Plane processa o tráfego. Essa divisão conceitual não define uma topologia física universal, e a implantação precisa propagar ao runtime.
 - Consumidor apresenta a chamada e sua credencial; IdP emite identidade quando aplicável; gateway aplica controles transversais; backend mantém estado, regra de pedidos e autorização de domínio. É uma orientação contextual.
 - Dentro de cada segmento de request ou response, a ordem é `PreFlow → primeiro Conditional Flow compatível → PostFlow`; os Steps seguem a ordem declarada.
-- Falhas em estado de erro deixam o pipeline normal e são tratadas no endpoint de origem. Após o envio, inclusive de erro, o PostClientFlow opcional aceita apenas MessageLogging; o laboratório não o configura.
+- Falhas em estado de erro deixam o pipeline normal e são tratadas no endpoint de origem. Após o envio, inclusive de erro, o PostClientFlow opcional pode executar MessageLogging; o laboratório não o configura.
 - A árvore mostrada é a estrutura tradicional de bundle XML do Apigee, não uma estrutura universal de gateways; `manifests/` não é um diretório padrão documentado e XML não é a única experiência de autoria da plataforma.
 - O `list-orders` intermediário executa somente uma `AssignMessage` que adiciona `x-api-operation`; não implementa lógica de negócio.
 - API Product delimita proxy e recursos; Developer App recebe consumer key; VerifyAPIKey valida estado e vínculo. A chave identifica credencial de aplicação, não usuário final nem autorização sobre um pedido.
@@ -70,27 +70,23 @@ As notas separam a fala pronta para ser dita (**Fala sugerida**) das instruçõe
 
 ## Ritmo sugerido
 
-Os tempos indicam uma **janela para explicação, demonstração e transição**, não uma meta de palavras. Nas notas, **Fala sugerida** é a única locução; **Ação** e **Se perguntarem** são opcionais e não devem ser lidas em voz alta. Use o tempo restante para pausas, apontar o slide e interagir com a audiência.
+Os tempos indicam uma **janela para explicação, pausas e transição**, não uma meta de palavras. Nas notas, **Fala sugerida** é a única locução; **Ação** e **Se perguntarem** são opcionais e não devem ser lidas em voz alta. Use o tempo restante para pausas, apontar o slide e interagir com a audiência.
 
-- Slides 1–9: recapitulação em 5 minutos, usando o material projetado sem abrir cada arquivo. Slide 2: agenda em 25 segundos; slide 3: apresentação pessoal em 30 segundos. No slide 9, explique somente a ordem essencial; deixe exceções para as notas.
-- Slide 4: deixe a pergunta sobre as garantias da chamada estabelecer o problema; não antecipe a solução.
-- Slide 5: compare configuração e implantação com processamento de requisições; não descreva topologia física específica.
-- Slide 6: percorra consumidor, IdP, gateway e backend; ressalte o limite contextual da autorização de domínio.
-- Slide 9: começar pela ordem entre endpoints; depois explicar ordem interna, falha e PostClientFlow após o envio.
-- Slide 10: percorrer Product → App → chave → VerifyAPIKey; distinguir credencial de usuário, rajadas de consumo e o efeito da ordem das policies. Tratar sincronização e rotação como aprofundamento seletivo.
-- Slide 11: seguir KVM → validação → AssignMessage → RouteRules; apontar TTL local de 300 s, divergência transitória e a diferença entre rota padrão e failover. O diagrama de consistência está na documentação para consulta, sem demonstração de runtime.
-- Slide 12: percorra o diagrama de confiança e a tentativa de bypass. Diferencie JWT de OAuth 2.0, autenticação de autorização, minimização de contexto e controles recomendados dos implementados. JWKS e rotação são dependências externas.
-- Slide 13: discuta quando compartilhar agrega valor e quando acoplamento, versão e blast radius pesam. Explique FaultRules e DefaultFaultRule pela configuração real; use a matriz HTTP para distinguir 401, 403, 429, 500, 502, 503, 504 e resposta HTTP do backend.
-- Slide 14: mantenha Terraform conceitual; não abra um treinamento de HCL.
-- Slide 15: reserve tempo para diferenciar falha de policy, falha de target e resposta HTTP do backend. Proponha sinais, owner e runbook como recomendações; o laboratório não possui métricas ou alertas configurados.
-- Slide 16: 30 s básico, 75 s intermediário, 90 s avançado e 45 s de demonstração offline e validação. O [guia HTTP](http-scenarios.md) separa status configurado de resultado observado. As perguntas de previsão são pausas curtas incluídas nos tempos; discussões abertas ficam para o final. Se o terminal atrasar, use o guia aberto.
-- Slide 17: recupere a pergunta da abertura, peça que cada participante identifique uma decisão aplicável a um proxy que mantém e retome os objetivos de aprendizagem.
+- Nos slides 1 a 9, recapitule os fundamentos em 5 minutos com o material projetado. Reserve 25 segundos para a agenda e 30 para a apresentação pessoal. No slide 9, acompanhe a ida e a volta no diagrama e use a legenda para mencionar as falhas.
+- No slide 4, deixe a pergunta sobre as garantias da chamada em aberto. Nos slides 5 e 6, siga a ordem visual dos planos e mostre onde o backend autoriza o acesso ao pedido.
+- No slide 10, pergunte se uma chave inválida chega ao SpikeArrest. Mostre a ordem na faixa horizontal e o identificador no XML da Quota.
+- No slide 11, mostre os 300 segundos de cache local e compare as rotas. Pergunte o que acontece se o destino primário cair.
+- No slide 12, siga a seta de acesso direto ao backend. Diferencie a validação da identidade da autorização de acesso ao pedido.
+- No slide 13, relacione o reuso ao impacto de mudanças no Shared Flow. Compare o 502 do target com o 404 recebido do backend.
+- No slide 14, aponte a verificação de prontidão antes dos testes. No slide 15, use o aumento de erros 401 após uma rotação de chaves para discutir investigação e responsabilidade.
+- No slide 16, compare os dois casos de 401 na tabela. Antes das últimas linhas, pergunte se houve resposta do backend. Diferencie uma falha de conexão (502) de um 404 que o proxy preserva.
+- No slide 17, retome a pergunta da abertura e dê alguns segundos para que cada participante pense em um proxy que mantém.
 
 ## Ensaio e Speaker View
 
-Inicie a apresentação e pressione `S`. Cada slide possui uma fala sugerida e, quando necessário, ações e apoio técnico para perguntas. O navegador deve permitir pop-ups para abrir o Speaker View. As notas ficam em elementos próprios do Reveal.js e não aparecem na tela projetada.
+Na apresentação publicada, pressione `S` e permita pop-ups. Compartilhe apenas a janela dos slides. Veja a fala sugerida no Speaker View e use as ações e o apoio técnico como consulta.
 
-Use o slide 16 para uma **demonstração offline**, sem afirmar que houve uma chamada real ao gateway. Antes da sessão, deixe abertos o [guia de cenários HTTP](http-scenarios.md), o ProxyEndpoint básico, o PreFlow intermediário e as FaultRules do avançado. No terminal, execute `python scripts/demo_http_scenarios.py` e depois `python scripts/validate_bundles.py`. O primeiro lê XMLs para apresentar resultados **condicionais**; não envia HTTP, não emula Apigee e não prova comportamento do runtime. Não execute `curl` para `.invalid` nem gere tráfego de carga.
+Todos os exemplos necessários estão na tela. O slide 16 apresenta previsões condicionais, sem chamadas reais, execução local ou troca de janela. O [guia de cenários HTTP](http-scenarios.md) detalha as condições de cada exemplo para consulta posterior.
 
 ## Referências oficiais
 

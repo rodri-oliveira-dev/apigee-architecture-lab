@@ -191,8 +191,8 @@ try {
             style.visibility !== "hidden" && Number(style.opacity) > 0 &&
             rect.width > 0 && rect.height > 0 && element.textContent.trim().length > 0;
         };
-        const primary = "h1,h2,h3,.about-bio,.about-role,.problem-card strong,.compare-card p,.stack-cards strong,.responsibility-stack strong,.fault-map b,.guardrails strong,.takeaway,.questions-content p,.agenda-grid strong";
-        const secondary = ".eyebrow,.source-line,.legend-row span,.flow-notes span,.responsibility-row span,.agenda-grid small,.problem-card small,.guardrails small,.responsibility-stack small,.responsibility-stack span,.fault-map span,.fault-map small,.pipeline span,.pipeline b,.demo-path span,.demo-path small,.repo-links a,.profile-links a,.references span,.references a,.question-link a";
+        const primary = "h1,h2,h3,.about-bio,.about-role,.problem-card strong,.compare-card p,.stack-cards strong,.responsibility-stack strong,.fault-map b,.guardrails strong,.takeaway,.http-scenarios th,.http-scenarios td,.agenda-grid strong";
+        const secondary = ".eyebrow,.source-line,.legend-row span,.flow-notes span,.responsibility-row span,.agenda-grid small,.problem-card small,.guardrails small,.responsibility-stack small,.responsibility-stack span,.fault-map span,.fault-map small,.pipeline span,.pipeline b,.repo-links a,.profile-links a,.references span,.references a,.question-link a";
         const undersized = [];
         for (const [selector, minimum] of [[primary, limits.primaryMinPx], [secondary, limits.secondaryMinPx]]) {
           for (const element of slide.querySelectorAll(selector)) {

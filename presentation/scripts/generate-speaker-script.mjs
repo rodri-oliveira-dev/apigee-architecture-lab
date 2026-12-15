@@ -66,7 +66,7 @@ const output = [
   "",
   "> Documento gerado a partir das notas de `presentation/slides.md`. Não edite este arquivo manualmente; execute `npm run generate:speaker-script --prefix presentation`.",
   "",
-  "A exposição planejada dura 28 minutos. O slide de perguntas fica fora desse tempo. Leia somente a fala sugerida; ação e apoio são instruções e material de consulta.",
+  "O roteiro reserva 18 minutos para a apresentação, incluindo pausas e leitura dos diagramas. As perguntas vêm depois. Leia em voz alta apenas a fala sugerida.",
   "",
   ...sections.flatMap((section) => [section, ""])
 ].join("\n").trimEnd() + "\n";
